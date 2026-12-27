@@ -1,11 +1,6 @@
 <p align="center"><img src="better-youtube/icons/logo.svg" width="96" alt=""></p>
 <h1 align="center">BetterTube</h1>
 <p align="center">A small Chrome extension that makes the YouTube homepage worth scrolling again.</p>
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f7b5a" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-0f7b5a" alt="Chrome, Manifest V3">
-  <img src="https://img.shields.io/badge/dependencies-none-0f7b5a" alt="No dependencies">
-</p>
 
 The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
 
