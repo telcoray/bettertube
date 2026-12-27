@@ -1,0 +1,77 @@
+/* Gli Shorts si nascondono via CSS, così non compaiono nemmeno per un istante. */
+html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(a[href^="/shorts/"], ytd-rich-shelf-renderer[is-shorts]),
+html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-by-nascosto] {
+  display: none !important;
+}
+
+/* YouTube può dare un margine diverso alla prima colonna: nascondendo schede, la griglia si disallineerebbe. */
+ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+  margin-left: calc(var(--ytd-rich-grid-item-margin) / 2) !important;
+}
+
+/* Titolo originale al posto di quello tradotto da YouTube, che resta come suggerimento al passaggio del mouse. */
+ytd-browse[page-subtype="home"] a[data-by-titolo] > * { display: none !important; }
+ytd-browse[page-subtype="home"] a[data-by-titolo]::after { content: attr(data-by-titolo); }
+
+/* Video per riga: sostituisce il valore di YouTube. In finestre troppo strette torna quello originale. */
+@media (min-width: 600px) {
+  html[data-by-per-riga="3"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 3 !important; }
+}
+@media (min-width: 800px) {
+  html[data-by-per-riga="4"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 4 !important; }
+}
+@media (min-width: 1000px) {
+  html[data-by-per-riga="5"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; }
+}
+@media (min-width: 1200px) {
+  html[data-by-per-riga="6"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 6 !important; }
+}
+@media (min-width: 1400px) {
+  html[data-by-per-riga="7"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 7 !important; }
+}
+
+/* I video appena caricati, non ancora numerati, stanno in fondo. Con Tab si segue l'ordine che si vede. */
+ytd-rich-grid-renderer > #contents[data-by-mix] { reading-flow: flex-visual; }
+ytd-rich-grid-renderer > #contents[data-by-mix] > * { order: 100000; }
+
+/* Video di canali nuovi, mischiati agli altri: stesse misure e stessi colori delle schede di YouTube. */
+.by-scheda {
+  --by-testo: var(--yt-spec-text-primary, #0f0f0f);
+  --by-tenue: var(--yt-spec-text-secondary, #606060);
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100% / var(--ytd-rich-grid-items-per-row, 4) - var(--ytd-rich-grid-item-margin, 16px));
+  margin: 0 calc(var(--ytd-rich-grid-item-margin, 16px) / 2) var(--ytd-rich-grid-row-margin, 32px);
+  color: var(--by-testo);
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+}
+/* Caricando altri video YouTube nasconde per un attimo le schede in più: la pagina si accorcerebbe, saltando indietro. */
+.by-scheda[hidden] { display: block !important; }
+.by-scheda a { color: inherit; text-decoration: none; }
+.by-foto { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: rgba(128, 128, 128, .2); }
+.by-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.by-durata { position: absolute; right: 8px; bottom: 8px; padding: 1px 4px; border-radius: 4px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; line-height: 18px; font-weight: 500; }
+.by-riga { display: flex; gap: 12px; padding-top: 12px; }
+.by-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: rgba(128, 128, 128, .2); }
+.by-avatar img { width: 100%; height: 100%; display: block; }
+.by-testi { flex: 1; min-width: 0; }
+.by-titolo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-right: 32px; font-size: 16px; line-height: 22px; font-weight: 500; }
+.by-meta { display: flex; flex-wrap: wrap; column-gap: 9px; margin-top: 3px; color: var(--by-tenue); }
+.by-gruppo { display: inline-flex; align-items: center; max-width: 100%; white-space: nowrap; }
+.by-meta svg { flex: none; fill: none; stroke: currentColor; }
+.by-canale { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+a.by-canale:hover { color: var(--by-testo); }
+.by-meta .by-spunta { width: 14px; height: 14px; margin-left: 4px; fill: currentColor; stroke: none; }
+.by-play { width: 12px; height: 12px; stroke-width: 2; stroke-linejoin: round; }
+.by-viste { margin-left: 4px; }
+.by-data { margin-left: 8px; }
+.by-scheda :focus-visible { outline: 2px solid var(--by-testo); outline-offset: 2px; }
+.by-togli { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; font-size: 14px; line-height: 32px; cursor: pointer; }
+.by-togli:hover { background: #000; }
+.by-scheda .by-togli:focus-visible { outline-color: #fff; outline-offset: -4px; }
+/* La ✕ compare con il mouse sul video o arrivandoci da tastiera; sugli schermi touch resta visibile. */
+@media (hover: hover) {
+  .by-togli { opacity: 0; transition: opacity .12s; }
+  .by-scheda:hover .by-togli, .by-togli:focus-visible { opacity: 1; }
+}

@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#ffffff, #191c1b);
+  --testo: light-dark(#17211d, #e8eeeb);
+  --tenue: light-dark(#5b6963, #9daba5);
+  --linea: light-dark(#e2e8e5, #2f3634);
+  --campo: light-dark(#f0f4f2, #272d2b);
+  --campo-sopra: light-dark(#e3eae7, #323a37);
+  --bordo-leva: light-dark(#84928c, #75827c);
+  --verde: light-dark(#0e7a57, #3cc393);
+  --su-verde: light-dark(#ffffff, #10231c);
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--linea) transparent; }
+body { width: 348px; margin: 0; padding: 0 16px 8px; background: var(--fondo); color: var(--testo); font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+
+header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 12px 16px; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+header img { width: 30px; height: 30px; }
+h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 650; }
+
+section { padding: 12px 0 8px; border-bottom: 1px solid var(--linea); }
+h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 650; color: var(--verde); }
+h2 small { font-size: 12px; font-weight: 400; color: var(--tenue); }
+label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.dipende { padding-left: 14px; color: var(--tenue); }
+section:has([data-imp="nascondiVisti"]:not(:checked)) .dipende { display: none; }
+#filtri.spento { opacity: .45; }
+
+/* Interruttori */
+.leva { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border: 2px solid var(--bordo-leva); border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+.leva::before { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--bordo-leva); transition: transform .15s, background .15s; }
+.leva:checked { background: var(--verde); border-color: var(--verde); }
+.leva:checked::before { transform: translateX(16px); background: var(--su-verde); }
+
+/* Menu a tendina: tutti larghi uguale. base-select permette di dare uno stile anche alla lista aperta. */
+select { width: 136px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background-color: var(--campo); color: var(--testo); font: inherit; cursor: pointer; }
+select:hover { background-color: var(--campo-sopra); }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; }
+  select::picker-icon { content: ""; width: 6px; height: 6px; margin: -3px 2px 0 0; border: solid var(--tenue); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  ::picker(select) { margin: 4px 0; padding: 4px; border: 1px solid var(--linea); border-radius: 10px; background: var(--fondo); color: var(--testo); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+  option { display: flex; justify-content: space-between; min-height: 30px; padding: 0 8px; border-radius: 6px; align-items: center; cursor: pointer; }
+  option:hover, option:focus-visible { background: var(--campo); outline: none; }
+  option:checked { color: var(--verde); font-weight: 600; }
+  option::checkmark { order: 1; content: "✓"; }
+}
+
+details { border-bottom: 1px solid var(--linea); }
+details:last-of-type { border: 0; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; font-weight: 600; cursor: pointer; list-style: none; }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 5px; border: solid var(--tenue); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+details[open] { padding-bottom: 14px; }
+p { margin: 0 0 8px; font-size: 12px; line-height: 17px; color: var(--tenue); }
+textarea { display: block; width: 100%; height: 130px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: var(--campo); color: var(--testo); font: 13px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; resize: vertical; scrollbar-width: thin; }
+textarea::placeholder { color: var(--tenue); }
+.corto { height: 80px; }
+#ignorati { margin: 10px 0 0; }
+button { padding: 5px 12px; border: 0; border-radius: 8px; background: var(--campo); color: var(--testo); font: inherit; cursor: pointer; }
+button:hover { background: var(--campo-sopra); }
+ul { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; scrollbar-width: thin; }
+li { padding: 5px 0; overflow-wrap: anywhere; font-size: 13px; line-height: 18px; }
+li small { display: block; color: var(--tenue); font-size: 12px; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
