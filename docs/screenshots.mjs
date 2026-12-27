@@ -43,6 +43,19 @@ try {
   await foto(s, 'after.png');
   console.log(await js(s, `[...document.querySelectorAll('.by-scheda')].map(e=>e.innerText.replace(/\\n+/g,' | ')).join('\\n')`));
 
+  // Fine di un video: prima e dopo, negli ultimi secondi e a video finito.
+  const player = await apri(640, 360, 2);
+  await send('Fetch.enable', { patterns: [{ urlPattern: 'https://www.youtube.com/*' }, { urlPattern: 'https://i.ytimg.com/*' }] }, player);
+  const finali = [];
+  for (const parte of ['', '&finito']) {
+    await send('Page.navigate', { url: `https://www.youtube.com/watch?v=y15${parte}` }, player); await send('Page.bringToFront', {}, player); await sleep(700);
+    for (const nascondiFinali of [false, true]) { await imposta({ nascondiFinali }); await sleep(400); finali.push(await foto(player)); }
+  }
+  await imposta({ nascondiFinali: false });
+  const confronto = await apri(1400, 868, 1);
+  await js(confronto, `document.body.style.cssText='margin:0;overflow:hidden;padding:24px 40px;display:grid;grid-template-columns:640px 640px;gap:10px 40px;font:600 20px Arial;color:#0f0f0f;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML=${JSON.stringify(['Last seconds: before', 'Last seconds: after', 'Video ended: before', 'Video ended: after'].reduce((r, t, i) => { r[Math.floor(i / 2)][0] += `<div>${t}</div>`; r[Math.floor(i / 2)][1] += `<img src="data:image/png;base64,${finali[i]}" style="width:640px;height:360px;border-radius:14px;margin-bottom:12px">`; return r; }, [['', ''], ['', '']]).flat().join(''))}`);
+  await sleep(500); await foto(confronto, 'end.png');
+
   // Pannello chiaro e scuro affiancati, senza la parte che scorre.
   const lati = [];
   for (const tema of ['light', 'dark']) {

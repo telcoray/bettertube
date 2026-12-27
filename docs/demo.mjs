@@ -9,7 +9,7 @@ const svgPiatto = (emoji, tinta) => `<svg xmlns="http://www.w3.org/2000/svg" wid
 const svg = (emoji, tinta) => `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${tinta} 65% 62%)"/><stop offset="1" stop-color="hsl(${tinta + 45} 60% 34%)"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="1050" cy="130" r="330" fill="#fff" opacity=".1"/><circle cx="180" cy="690" r="260" fill="#000" opacity=".1"/><text x="640" y="470" font-size="300" text-anchor="middle" font-family="Segoe UI Emoji,Noto Color Emoji,Apple Color Emoji">${emoji}</text></svg>`;
 const avatar = (nome, tinta) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="hsl(${tinta} 50% 45%)"/><text x="36" y="49" font-size="36" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">${nome[0]}</text></svg>`);
 
-// Quello che consiglierebbe YouTube: brani per concentrarsi, video già visti, sempre gli stessi canali.
+// Quello che consiglierebbe YouTube: brani per concentrarsi, video già visti o fatti con l'AI, sempre gli stessi canali.
 const M = { musica: true };
 const feed = [
   video('y01', 'Deep focus music for work, 3 hours', 'Calm Desk', '🎧', 250, '4.1M', '2y ago', '3:02:11', M),
@@ -17,7 +17,7 @@ const feed = [
   video('y03', 'Perfect sourdough, step by step', 'Slow Kitchen', '🍞', 30, '640K', '3w ago', '18:05'),
   video('y04', 'Lo-fi study beats to focus', 'Night Library', '🌙', 230, '9.8M', '1y ago', '2:14:40', M),
   video('y05', 'Five pasta sauces you should know', 'Slow Kitchen', '🍝', 12, '810K', '1mo ago', '14:22'),
-  video('y06', 'Ambient focus music, no lyrics', 'Soft Static', '🌊', 200, '1.7M', '5mo ago', '4:00:00', M),
+  video('y06', 'Dragon over the city (AI-generated)', 'Dream Render', '🐉', 160, '1.7M', '5d ago', '8:03'),
   video('y07', 'Crossing the Alps by night train', 'Window Seat', '🚆', 215, '1.2M', '2w ago', '31:47'),
   video('y08', 'The best pizza dough at home', 'Slow Kitchen', '🍕', 5, '1.4M', '6mo ago', '16:30', { visto: 78 }),
   'shorts',
@@ -54,10 +54,28 @@ ytd-rich-section-renderer{width:100%;margin:0 8px 32px}h2{font-size:20px;margin:
 </style><nav><b>▦ Demo feed</b><i>Search</i></nav><ytd-browse page-subtype="home"><ytd-rich-grid-renderer><div id="header">${['All', 'Music', 'Cooking', 'Travel', 'Science', 'Recently uploaded'].map((c, i) => `<button role="tab" aria-selected="${!i}">${c}</button>`).join('')}</div><div id="contents">${feed.map((v) => v === 'shorts' ? shorts : scheda(v)).join('')}</div></ytd-rich-grid-renderer></ytd-browse></html>`;
 const ricerca = (v) => ({ videoRenderer: { videoId: v.id, title: { runs: [{ text: v.titolo }] }, ownerText: { runs: [{ text: v.canale, navigationEndpoint: { browseEndpoint: { browseId: 'UC' + v.id.padEnd(22, '0') } } }] }, lengthText: { simpleText: v.durata }, viewCountText: { simpleText: v.viste.replace('K', ',000') }, shortViewCountText: { simpleText: v.viste }, publishedTimeText: { simpleText: v.data }, channelThumbnailSupportedRenderers: { channelThumbnailWithLinkRenderer: { thumbnail: { thumbnails: [{ url: avatar(v.canale, v.tinta) }] } } } } });
 
+// Il player a fine video: le schede dell'autore negli ultimi secondi, poi la griglia di YouTube.
+const finale = (finito) => {
+  const [a, b, c] = ['y11', 'y16', 'y07'].map((id) => feed.find((v) => v.id === id));
+  const foto = (v) => `<img src="https://i.ytimg.com/vi/${v.id}/hq720.jpg">`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><title>Demo player</title><style>
+body{margin:0;overflow:hidden;font:500 13px/17px Roboto,Arial,sans-serif;color:#fff}.html5-video-player{position:relative;width:640px;height:360px;background:#000;overflow:hidden}img{width:100%;height:100%;object-fit:cover;display:block}
+.html5-video-player>img{position:absolute;inset:0}.ended-mode>img{display:none}
+.ytp-ce-element{position:absolute;overflow:hidden;border-radius:10px;border:1px solid #fff8;width:200px;height:112px;right:24px}.ytp-ce-element span{position:absolute;inset:0;padding:7px 9px;background:linear-gradient(#000b,#0000 60%)}
+.ytp-ce-channel{width:92px;height:92px;border-radius:50%;left:40px;top:50px;background:hsl(330 50% 45%);display:grid;place-items:center;font-size:44px}
+.ytp-fullscreen-grid{position:absolute;inset:92px 20px auto;display:flex;gap:12px}.ytp-fullscreen-grid div{flex:1}.ytp-fullscreen-grid img{height:auto;aspect-ratio:16/9;border-radius:8px;margin-bottom:7px}
+.ytp-chrome-bottom{position:absolute;left:12px;right:12px;bottom:0;height:40px;border-top:3px solid #ffffff4d;display:flex;align-items:center;gap:14px;font-size:12px}.ytp-chrome-bottom i{position:absolute;left:0;top:-3px;height:3px;background:#f03;width:${finito ? 100 : 97}%}.ytp-chrome-bottom svg{width:22px;fill:#fff}
+</style><div class="html5-video-player ${finito ? 'ended-mode' : ''}">${foto({ id: 'y15' })}${finito
+    ? `<div class="ytp-fullscreen-grid">${[a, b, c].map((v) => `<div>${foto(v)}${v.titolo}</div>`).join('')}</div>`
+    : `<div class="ytp-ce-element ytp-ce-channel">S</div><div class="ytp-ce-element" style="top:38px">${foto(a)}<span>${a.titolo}</span></div><div class="ytp-ce-element" style="top:170px">${foto(b)}<span>${b.titolo}</span></div>`}
+<div class="ytp-chrome-bottom"><i></i><svg viewBox="0 0 24 24"><path d="${finito ? 'M12 5V1L6 6l6 5V7a5.500 5.500 0 1 1-5.500 5.500h-2A7.500 7.500 0 1 0 12 5Z' : 'M6 5h4v14H6zM14 5h4v14h-4z'}"/></svg>${finito ? '27:51' : '27:02'} / 27:51</div></div></html>`;
+};
+
 // Risponde al posto di YouTube: [tipo, contenuto].
 export function risposta(u, corpo, piatte = false) {
   if (u.hostname === 'i.ytimg.com') return ['image/svg+xml', (piatte ? svgPiatto : svg)(...(copertine.get(u.pathname.split('/')[2]) || ['🎬', 0]))];
   if (u.pathname === '/') return ['text/html', home];
+  if (u.pathname === '/watch') return ['text/html', finale(u.searchParams.has('finito'))];
   if (u.pathname === '/youtubei/v1/search') return ['application/json', JSON.stringify((trovati[JSON.parse(corpo).query] || []).map(ricerca))];
   return [u.pathname.startsWith('/youtubei') ? 'application/json' : 'text/html', u.pathname.startsWith('/youtubei') ? '{}' : ''];
 }

@@ -4,7 +4,7 @@
 
 The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
 
-![Turning BetterTube on: Shorts, watched videos and repeats disappear, new channels fill the gaps, and one of them is dismissed with ✕](docs/demo.gif)
+![Turning BetterTube on: Shorts, AI-generated and watched videos and repeats disappear, new channels fill the gaps, and one of them is dismissed with ✕](docs/demo.gif)
 
 <sub>The real extension running on a demo page with made-up videos. The switch at the top right is part of the demo: yours is in the settings panel. Recorded with <a href="https://github.com/telcoray/CrispCapture">CrispCapture</a>.</sub>
 
@@ -13,7 +13,11 @@ The homepage keeps showing videos you have already watched, the same few channel
 
 | Before | After |
 | --- | --- |
-| ![Homepage with Shorts, watched videos, repeated channels and lots of focus music](docs/before.png) | ![Same homepage with BetterTube: no Shorts, no watched videos, one video per channel, and new channels mixed in](docs/after.png) |
+| ![Homepage with Shorts, watched videos, an AI-generated video, repeated channels and lots of focus music](docs/before.png) | ![Same homepage with BetterTube: no Shorts, no watched or AI-generated videos, one video per channel, and new channels mixed in](docs/after.png) |
+
+With **Suggestions at video end** turned on, the player stays clean when a video ends:
+
+![The end of a video in a demo player, before and after: the creator's cards and the grid of suggestions disappear](docs/end.png)
 
 </details>
 

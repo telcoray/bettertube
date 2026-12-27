@@ -46,6 +46,9 @@ async function enter(page) {
     document.querySelector('nav').insertAdjacentHTML('beforeend', `<style>#leva{position:absolute;right:32px;top:8px;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:20px;background:#eef6f2;font:600 15px Arial;color:#0f0f0f}#leva span{width:36px;height:20px;border-radius:10px;background:#9aa8a2;position:relative}#leva span::after{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#fff}#leva.on span{background:#0f7b5a}#leva.on span::after{left:19px}</style><button id="leva"><img src="${logo}" width="26">BetterTube<span></span></button>`);
     const leva = document.getElementById('leva');
     leva.onclick = () => { leva.className = 'on'; window.accendi(); };
+    // Con la pagina ferma Chrome non ridisegna, e nella registrazione le copertine appena arrivate restano grigie:
+    // un punto invisibile che si muove sempre lo tiene sveglio.
+    document.body.insertAdjacentHTML('beforeend', '<style>@keyframes sveglio{to{transform:translateX(9px)}}</style><i style="position:fixed;left:0;bottom:0;width:1px;height:1px;background:#fff;animation:sveglio 1s linear infinite"></i>');
   }, LOGO);
   await page.waitForTimeout(800);
 }
