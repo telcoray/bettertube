@@ -104,6 +104,7 @@
   function aggiornaStile() {
     const mostra = !impostazioni.attiva || !impostazioni.nascondiShorts;
     document.documentElement.setAttribute('data-by-shorts', mostra ? 'mostra' : 'nascondi');
+    document.documentElement.toggleAttribute('data-by-senza-finali', impostazioni.attiva && impostazioni.nascondiFinali);
     document.documentElement.setAttribute('data-by-per-riga', impostazioni.attiva ? impostazioni.perRiga : 0);
   }
 

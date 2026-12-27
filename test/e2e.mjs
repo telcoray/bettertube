@@ -206,7 +206,13 @@ try {
   await go('https://www.youtube.com/watch?v=a1&finto=altro'); await sleep(3500);
   await go('https://www.youtube.com/');
   await check('lettore ancora sul video precedente: non registra', 'a1 b2 f1 f2 z1');
-  await go('https://www.youtube.com/watch?v=z1'); await sleep(3500);
+  await go('https://www.youtube.com/watch?v=z1');
+  await ev1(s, `document.querySelector('ytd-watch-flexy').insertAdjacentHTML('beforeend','<div class="html5-video-player"><div class="ytp-ce-element">scheda</div><div class="ytp-fullscreen-grid">griglia</div><div class="ytp-chrome-bottom">comandi</div></div>')`);
+  const nelPlayer = async (finito) => { await ev1(s, `document.querySelector('.html5-video-player').classList.toggle('ended-mode',${finito})`); await sleep(300); return ev1(s, `[...document.querySelectorAll('.html5-video-player > *')].filter(e=>e.offsetHeight).map(e=>e.textContent).join(' ')`); };
+  const imp = await pannello(); assert.equal(await nelPlayer(true), 'scheda griglia comandi');
+  await imposta(imp, { nascondiFinali: true }); assert.equal(await nelPlayer(false), 'griglia comandi'); assert.equal(await nelPlayer(true), 'comandi');
+  await imposta(imp, { attiva: false }); assert.equal(await nelPlayer(true), 'scheda griglia comandi'); await imposta(imp, { attiva: true, nascondiFinali: false }); console.log('ok suggerimenti a fine video');
+  await send('Page.bringToFront', {}, s); await sleep(3500);
   await go('https://www.youtube.com/');
   await check('video guardato per oltre metà entra nel registro', 'a1 b2 f1 f2');
 

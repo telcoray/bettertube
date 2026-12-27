@@ -25,6 +25,7 @@ The homepage keeps showing videos you have already watched, the same few channel
 - Videos under 1K views
 - Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
 - Videos older than 3 months, 1 month or 2 weeks (off by default)
+- Suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards (off by default)
 
 **Limit repeats**, counted over 42 videos in a row
 - Same channel: 1 by default
@@ -89,7 +90,7 @@ Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
 | `scoperta.js` | Finds videos from new channels and mixes them in |
 | `titoli.js` | Looks up original titles |
 | `sintetici.js` | Checks which videos YouTube labels as made with AI |
-| `home.css` | Styles for the homepage |
+| `home.css` | Styles for the homepage and the player |
 | `popup.*` | Settings panel |
 
 The tests need Node.js, Git Bash and Chrome in its default Windows location. They use temporary Chrome profiles, never yours:

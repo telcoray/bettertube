@@ -21,6 +21,7 @@ const BY = (() => {
     maxArgomento: 2,
     maxMusica: 20, // % dei video mostrati; 100 = nessun limite, 0 = niente musica
     maxParola: 3,
+    nascondiFinali: false, // suggerimenti dentro il player alla fine del video
     perRiga: 0, // 0 = decide YouTube
     titoliOriginali: false, // in homepage; in "New channels" lo sono sempre
     quotaNuovi: 50, // % di video da canali nuovi, mischiati agli altri; 0 = nessuno
