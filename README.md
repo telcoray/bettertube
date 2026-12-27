@@ -43,14 +43,14 @@ Click the extension icon to change anything. The panel follows your light or dar
 
 ## Installation
 
-BetterTube is not on the Chrome Web Store. To install it from this repository:
+BetterTube is not on the Chrome Web Store, so you load it by hand:
 
-1. [Download the ZIP](https://github.com/telcoray/bettertube/archive/refs/heads/main.zip) and extract it, or clone the repository, in a folder you won't move.
+1. Download `BetterTube-x.y.z.zip` from the [latest release](https://github.com/telcoray/bettertube/releases/latest) and extract it in a folder you won't move.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `better-youtube` folder.
+3. Click **Load unpacked** and choose the extracted `BetterTube` folder. If you cloned the repository instead, choose `better-youtube`.
 4. Open the YouTube homepage. New channels show up after a few seconds.
 
-To update, replace the files, click the reload icon on BetterTube in `chrome://extensions`, then refresh YouTube.
+To update, replace the files in the same folder with those from the new release, click the reload icon on BetterTube in `chrome://extensions`, then refresh YouTube.
 
 > Chrome ties settings and the watch log to the folder's location. If you move the folder, you start from scratch.
 
