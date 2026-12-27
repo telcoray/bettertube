@@ -4,11 +4,18 @@
 
 The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
 
+![Turning BetterTube on: Shorts, watched videos and repeats disappear, new channels fill the gaps, and one of them is dismissed with ✕](docs/demo.gif)
+
+<sub>The real extension running on a demo page with made-up videos. The switch at the top right is part of the demo: yours is in the settings panel. Recorded with <a href="https://github.com/telcoray/CrispCapture">CrispCapture</a>.</sub>
+
+<details>
+<summary>Before and after, as still images</summary>
+
 | Before | After |
 | --- | --- |
 | ![Homepage with Shorts, watched videos, repeated channels and lots of focus music](docs/before.png) | ![Same homepage with BetterTube: no Shorts, no watched videos, one video per channel, and new channels mixed in](docs/after.png) |
 
-<sub>The real extension running on a demo page with made-up videos. The ✕ appears when you hover a video added by BetterTube.</sub>
+</details>
 
 ## Features
 
@@ -90,10 +97,11 @@ mkdir -p /tmp/bettertube && bash test/run.sh "$(cygpath -m /tmp/bettertube)"
 
 Some parts open real YouTube pages, and `vero` sends about 80 requests to YouTube. Run too often, it gets `403` responses for a while.
 
-To regenerate the images in this README:
+To regenerate the images in this README (the GIF needs a [CrispCapture](https://github.com/telcoray/CrispCapture) folder, ready to use):
 
 ```bash
 node docs/screenshots.mjs "/c/Program Files/Google/Chrome/Application/chrome.exe"
+node docs/gif.mjs ../CrispCapture
 ```
 
 ## License
