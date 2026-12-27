@@ -1,51 +1,106 @@
-# BetterTube
+<p align="center"><img src="better-youtube/icons/logo.svg" width="96" alt=""></p>
+<h1 align="center">BetterTube</h1>
+<p align="center">A small Chrome extension that makes the YouTube homepage worth scrolling again.</p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f7b5a" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-0f7b5a" alt="Chrome, Manifest V3">
+  <img src="https://img.shields.io/badge/dependencies-none-0f7b5a" alt="No dependencies">
+</p>
 
-A lightweight, dependency-free Chrome extension (Manifest V3) that cleans up the YouTube homepage: hides Shorts and already-watched videos, limits repetitive channels, topics, and music, restores original video titles, and mixes in videos from channels you haven't seen yet.
+The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
+
+| Before | After |
+| --- | --- |
+| ![Homepage with Shorts, watched videos, repeated channels and lots of focus music](docs/before.png) | ![Same homepage with BetterTube: no Shorts, no watched videos, one video per channel, and new channels mixed in](docs/after.png) |
+
+<sub>The real extension running on a demo page with made-up videos. The ✕ appears when you hover a video added by BetterTube.</sub>
 
 ## Features
 
-- **Hide clutter**:
-  - **Shorts**: hidden via CSS at `document_start` with no flash.
-  - **Watched videos**: tracks watch progress locally in the browser and hides videos above a configurable threshold (default `50%`).
-  - **Low-view videos**: optionally hides videos under 1K views.
-  - **Age limit**: optionally hides videos older than 2 weeks, 1 month, or 3 months.
-- **Anti-repetition limits** (rolling window of 42 visible videos, with automatic stall protection):
-  - Max videos per **channel**, **topic** (customizable keyword rules), and **repeated title word**.
-  - **Music cap**: enforces a maximum share of music videos throughout the feed (not just on average).
-  - Automatically relaxes topic limits when you select a YouTube category chip (e.g. *Music*, *Gaming*).
-- **Discover new channels**:
-  - Mixes videos from channels you aren't subscribed to and haven't watched into the homepage grid (`0%`, `25%`, `50%`, or `75%`).
-  - Uses your custom list of interests and related videos from your watch history, with one-click dismiss (`✕`) per channel.
-- **Layout & original titles**:
-  - Custom videos per row (`3`–`7` or automatic).
-  - Optional original (untranslated) video titles.
+**Hide**
+- Shorts
+- Videos you have already watched, from 10% to 90% of the video (default 50%)
+- Videos under 1K views
+- Videos older than 3 months, 1 month or 2 weeks (off by default)
 
-## Privacy
+**Limit repeats**, counted over 42 videos in a row
+- Same channel: 1 by default
+- Same topic: 2 by default. Topics are lists of words you can edit
+- Same word in the title: 3 by default
+- Music: at most 20% of videos by default, at every point of the page and not just on average
 
-- Requires only the `storage` permission.
-- Zero external servers, zero telemetry: settings and the watch log stay strictly in `chrome.storage.local`.
-- Discovery and title lookups run with `credentials: 'omit'` so they never pollute your YouTube history or recommendations.
+If YouTube only recommends a handful of channels, the channel, topic and word limits loosen by themselves, so the page doesn't end after a few rows. Inside a YouTube category such as *Music* or *Gaming*, topic, word and music limits are off.
+
+**Discover new channels**
+- Mixes in videos from channels you don't follow and haven't watched: none, 25%, 50% (default) or 75% of the page
+- Finds them from the interests you write down and from videos related to your history
+- They look like any other video. Hover one and click ✕ to stop seeing that channel
+
+**Layout**
+- 3 to 7 videos per row
+- Original titles instead of YouTube's automatic translations
+
+## Settings
+
+Click the extension icon to change anything. The panel follows your light or dark theme, and **Hidden videos** lists what was hidden and why.
+
+<p align="center"><img src="docs/popup.png" width="640" alt="BetterTube settings panel in light and dark theme"></p>
 
 ## Installation
 
-1. Clone or download this repository.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the `better-youtube` folder.
+BetterTube is not on the Chrome Web Store. To install it from this repository:
 
-After editing any file: click the reload icon on BetterTube in `chrome://extensions`, then refresh YouTube.
+1. [Download the ZIP](https://github.com/telcoray/bettertube/archive/refs/heads/main.zip) and extract it, or clone the repository, in a folder you won't move.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `better-youtube` folder.
+4. Open the YouTube homepage. New channels show up after a few seconds.
 
-> Note: Chrome ties extension storage (settings and watch log) to the folder path. Moving the folder creates a new extension ID.
+To update, replace the files, click the reload icon on BetterTube in `chrome://extensions`, then refresh YouTube.
 
-## Tests
+> Chrome ties settings and the watch log to the folder's location. If you move the folder, you start from scratch.
 
-Requires Node.js, Git Bash, and Chrome. Tests run in isolated temporary Chrome profiles.
+## Privacy
+
+BetterTube has no server and no analytics. Its only extension permission is `storage`, and it only runs on `www.youtube.com`.
+
+- **What it reads:** the homepage, the progress of the video you are watching and, to know which channels are new to you, your YouTube subscriptions and history pages. Those two pages are requested with your YouTube session, as if you opened them yourself.
+- **What it sends:** searches for your interests, and the IDs of some videos to get related videos and original titles. These requests go only to YouTube, without your account's cookies, so they don't end up in your history. YouTube still sees your IP address.
+- **What it stores:** settings, watch log, found videos and channels, in this browser only. You can clear the watch log from the panel.
+
+## Limitations
+
+- View counts and ages are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
+- YouTube changes its page often, and any change can break the extension until it is updated.
+- The ⋮ menu is missing on videos added by BetterTube.
+- After many requests in a short time YouTube may refuse new ones for a while. The rest keeps working.
+
+## Development
+
+Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
+
+| File in `better-youtube/` | What it does |
+| --- | --- |
+| `filtro.js` | Default settings and the rules that decide what to hide |
+| `content.js` | Reads the homepage, applies the rules, keeps the watch log |
+| `scoperta.js` | Finds videos from new channels and mixes them in |
+| `titoli.js` | Looks up original titles |
+| `home.css` | Styles for the homepage |
+| `popup.*` | Settings panel |
+
+The tests need Node.js, Git Bash and Chrome in its default Windows location. They use temporary Chrome profiles, never yours:
 
 ```bash
 mkdir -p /tmp/bettertube && bash test/run.sh "$(cygpath -m /tmp/bettertube)"
 ```
 
-> The `vero` test sends ~80 live requests to YouTube; running it repeatedly in a short time may trigger temporary `403` responses.
+Some parts open real YouTube pages, and `vero` sends about 80 requests to YouTube. Run too often, it gets `403` responses for a while.
+
+To regenerate the images in this README:
+
+```bash
+node docs/screenshots.mjs "/c/Program Files/Google/Chrome/Application/chrome.exe"
+```
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). BetterTube is an independent project, not affiliated with or endorsed by YouTube or Google.
