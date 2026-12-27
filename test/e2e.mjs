@@ -103,7 +103,9 @@ try {
   assert.equal(etichette.length, new Set(etichette).size); assert.ok(!etichette.includes('t1'));
   await sleep(1300); const finora = etichette.length; await go('https://www.youtube.com/'); await check('dopo il ricaricamento', 'a1 f1 f2 z1'); assert.equal(etichette.length, finora); console.log('ok ogni video chiesto una volta sola:', finora);
   await imposta(pop, { nascondiAI: false }); await check('filtro spento', 'a1 b2 f1 f2 z1');
-  await imposta(pop, { nascondiAI: true, quotaNuovi: 50, interessi: 'scacchi' }); await attendi(`/Nuovo/.test(${nuovi})&&!/Nuovo Uno/.test(${nuovi})`); await sleep(1000);
+  // I canali nuovi escono in ordine casuale: servono posti per tutti, altrimenti ok1 può non essere mai scelto.
+  await ev1(s, `document.querySelector('#contents').insertAdjacentHTML('beforeend', ${JSON.stringify(Array.from({ length: 12 }, (_, i) => card('w' + i, 'posto' + 'abcdefghijkl'[i] + 'xx', 'Autore ' + i)).join(''))})`);
+  await imposta(pop, { nascondiAI: true, quotaNuovi: 50, interessi: 'scacchi' }); for (let i = 0; i < 80 && !etichette.includes('ok1'); i++) await sleep(100); await attendi(`/Nuovo/.test(${nuovi})&&!/Nuovo Uno/.test(${nuovi})`); await sleep(500);
   assert.doesNotMatch(await ev1(s, nuovi), /Nuovo Uno/); assert.ok(etichette.includes('ok1')); console.log('ok anche nei canali nuovi:', await ev1(s, nuovi));
   }
   if (parte === 'nuovi') {
