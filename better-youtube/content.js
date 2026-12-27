@@ -3,6 +3,7 @@
   const GRIGLIA = 'ytd-browse[page-subtype="home"] ytd-rich-grid-renderer';
   const SCHEDE = `${GRIGLIA} > #contents > ytd-rich-item-renderer`;
   const PREFISSO = 'v:'; // chiavi del registro: "v:<id video>" -> [percentuale, data]
+  const MASSIMO_VISTI = 5000;
 
   let impostazioni = { ...BY.PREDEFINITE };
   const visti = {};
@@ -145,9 +146,12 @@
     impostazioni = BY.completa(dati.impostazioni);
     SCOPERTA.leggiMemoria(dati);
     TITOLI.leggiMemoria(dati.titoli);
-    for (const [chiave, valore] of Object.entries(dati)) {
-      if (chiave.startsWith(PREFISSO)) visti[chiave.slice(PREFISSO.length)] = valore[0];
+    const vociVisti = Object.entries(dati).filter(([k]) => k.startsWith(PREFISSO));
+    if (vociVisti.length > MASSIMO_VISTI) {
+      vociVisti.sort((a, b) => (a[1]?.[1] || 0) - (b[1]?.[1] || 0));
+      chrome.storage.local.remove(vociVisti.splice(0, vociVisti.length - MASSIMO_VISTI).map(([k]) => k)).catch(() => {});
     }
+    for (const [chiave, valore] of vociVisti) visti[chiave.slice(PREFISSO.length)] = valore[0];
     pronto = true;
     aggiornaStile();
     new MutationObserver((cambi) => {

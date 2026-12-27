@@ -142,7 +142,7 @@ const BY = (() => {
 
     // `candidato`: un video dei canali nuovi, di cui si prova se può stare qui. Se non può non conta come fermato.
     return (s, candidato = false) => {
-      if (presenti.has(s.id)) return { tipo: 'doppio', dettaglio: 'already on this page' };
+      if (s.id && presenti.has(s.id)) return { tipo: 'doppio', dettaglio: 'already on this page' };
 
       const percentuale = Math.max(s.percentuale || 0, visti[s.id] || 0);
       if (imp.nascondiVisti && percentuale >= imp.sogliaVisto) {
@@ -192,7 +192,7 @@ const BY = (() => {
         return { tipo: superata.tipo, dettaglio: superata.dettaglio };
       }
       if (!candidato) ingorgo = Math.max(0, ingorgo - 2);
-      presenti.add(s.id);
+      if (s.id) presenti.add(s.id);
       conMusica.push(!!s.musica);
       mostrati.push(new Set(chiavi.map((c) => c.k)));
       return null;

@@ -3,6 +3,7 @@
 const SCOPERTA = (() => {
   const ORE = 3600e3;
   const DURATA_CACHE = 6 * ORE;
+  const DURATA_FEED = 10 * 60e3;
   const PAUSA = 10 * 60e3; // se non si trova niente di nuovo
   const PAUSA_ERRORE = 30e3; // se YouTube non ha risposto
   const SCORTA = 20; // sotto questo numero di video pronti se ne cercano altri
@@ -189,6 +190,7 @@ const SCOPERTA = (() => {
   // ---- Stato ----
 
   let cache = null; // { quando, firma, video, esaurito: fino a quando non cercare altri video }
+  let feedCache = null; // { quando, idCanali, guardati }
   let ignorati = [];
   let proposti = {}; // canale -> quando è comparso sullo schermo
   let canaliHome = {};
@@ -212,10 +214,15 @@ const SCOPERTA = (() => {
     let video = [];
     let errori = true;
     try {
-      const [iscrizioni, cronologia] = await Promise.all([pagina('/feed/channels'), pagina('/feed/history')]);
-      const guardati = estraiVideo(datiIniziali(cronologia));
+      if (!feedCache || Date.now() - feedCache.quando > DURATA_FEED) {
+        const [iscrizioni, cronologia] = await Promise.all([pagina('/feed/channels'), pagina('/feed/history')]);
+        const guardati = estraiVideo(datiIniziali(cronologia));
+        const idCanali = `${iscrizioni} ${cronologia}`.match(/UC[\w-]{22}/g) || [];
+        feedCache = { quando: iscrizioni || cronologia ? Date.now() : 0, idCanali, guardati };
+      }
+      const { idCanali, guardati } = feedCache;
       const conosciuti = [
-        ...(`${iscrizioni} ${cronologia}`.match(/UC[\w-]{22}/g) || []),
+        ...idCanali,
         ...guardati.map(nomeCanale),
         ...Object.keys(canaliHome),
         ...presenti.map(nomeCanale),
@@ -251,7 +258,6 @@ const SCOPERTA = (() => {
       video = prova(Object.keys(recenti(proposti, MEMORIA_PROPOSTI)));
       // Finiti i canali mai proposti, meglio riproporne qualcuno che lasciare solo i consigli di YouTube.
       if (video.length < SCORTA && !aggiungi) video = prova([]);
-      await Promise.all(video.map(async (v) => { v.titolo = (await TITOLI.cerca(v.id)) || v.titolo; }));
     } catch (e) {
       console.warn('BetterTube:', e);
     }
@@ -323,6 +329,14 @@ const SCOPERTA = (() => {
     const titolo = crea('a', 'by-titolo', v.titolo);
     titolo.href = foto.href;
     titolo.title = v.titolo;
+    if (typeof TITOLI !== 'undefined') {
+      TITOLI.cerca(v.id).then((t) => {
+        if (!t || t === v.titolo) return;
+        v.titolo = t;
+        titolo.textContent = t;
+        titolo.title = t;
+      });
+    }
     const linkCanale = (classe, testo) => {
       const el = crea(v.idCanale ? 'a' : 'span', classe, testo);
       if (v.idCanale) el.href = `/channel/${v.idCanale}`;

@@ -13,7 +13,7 @@ function salva(modifica) {
 async function mostraNascosti() {
   const [scheda] = await chrome.tabs.query({ active: true, currentWindow: true });
   // Fuori da YouTube, o in una scheda aperta prima dell'installazione, non risponde nessuno.
-  const stato = await chrome.tabs.sendMessage(scheda.id, 'stato').catch(() => null);
+  const stato = scheda ? await chrome.tabs.sendMessage(scheda.id, 'stato').catch(() => null) : null;
   $('nascosti').replaceChildren();
   if (!stato?.home) {
     $('riepilogo').textContent = 'Hidden videos';
@@ -65,8 +65,20 @@ async function mostraConteggio() {
     $('ignorati').hidden = true;
   });
 
+  let attesaSvuota = null;
   $('svuota').addEventListener('click', async () => {
-    if (!confirm('Clear the watch log?')) return;
+    const btn = $('svuota');
+    if (!attesaSvuota) {
+      btn.textContent = 'Click again to clear';
+      attesaSvuota = setTimeout(() => {
+        attesaSvuota = null;
+        btn.textContent = 'Clear log';
+      }, 4000);
+      return;
+    }
+    clearTimeout(attesaSvuota);
+    attesaSvuota = null;
+    btn.textContent = 'Clear log';
     await chrome.storage.local.remove(await chiaviRegistro());
     mostraConteggio();
   });
