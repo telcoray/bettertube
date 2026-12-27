@@ -10,7 +10,7 @@
     {
       "matches": ["https://www.youtube.com/*"],
       "css": ["home.css"],
-      "js": ["filtro.js", "scoperta.js", "titoli.js", "content.js"],
+      "js": ["filtro.js", "scoperta.js", "titoli.js", "sintetici.js", "content.js"],
       "run_at": "document_start"
     }
   ]

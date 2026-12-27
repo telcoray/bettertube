@@ -23,6 +23,7 @@ The homepage keeps showing videos you have already watched, the same few channel
 - Shorts
 - Videos you have already watched, from 10% to 90% of the video (default 50%)
 - Videos under 1K views
+- Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
 - Videos older than 3 months, 1 month or 2 weeks (off by default)
 
 **Limit repeats**, counted over 42 videos in a row
@@ -66,12 +67,13 @@ To update, replace the files in the same folder with those from the new release,
 BetterTube has no server and no analytics. Its only extension permission is `storage`, and it only runs on `www.youtube.com`.
 
 - **What it reads:** the homepage, the progress of the video you are watching and, to know which channels are new to you, your YouTube subscriptions and history pages. Those two pages are requested with your YouTube session, as if you opened them yourself.
-- **What it sends:** searches for your interests, and the IDs of some videos to get related videos and original titles. These requests go only to YouTube, without your account's cookies, so they don't end up in your history. YouTube still sees your IP address.
-- **What it stores:** settings, watch log, found videos and channels, in this browser only. You can clear the watch log from the panel.
+- **What it sends:** searches for your interests, and the IDs of videos to get related videos, original titles and the *Made with AI* label (one small request per video shown, only once). These requests go only to YouTube, without your account's cookies, so they don't end up in your history. YouTube still sees your IP address.
+- **What it stores:** settings, watch log, found videos and channels, original titles and which videos are made with AI, in this browser only. You can clear the watch log from the panel.
 
 ## Limitations
 
 - View counts and ages are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
+- The *Made with AI* label depends on creators declaring it or YouTube detecting it, so some AI videos stay. The label is checked after a video appears, so an AI video can show for a moment before it is hidden.
 - YouTube changes its page often, and any change can break the extension until it is updated.
 - The ⋮ menu is missing on videos added by BetterTube.
 - After many requests in a short time YouTube may refuse new ones for a while. The rest keeps working.
@@ -86,6 +88,7 @@ Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
 | `content.js` | Reads the homepage, applies the rules, keeps the watch log |
 | `scoperta.js` | Finds videos from new channels and mixes them in |
 | `titoli.js` | Looks up original titles |
+| `sintetici.js` | Checks which videos YouTube labels as made with AI |
 | `home.css` | Styles for the homepage |
 | `popup.*` | Settings panel |
 

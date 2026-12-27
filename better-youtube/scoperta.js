@@ -167,14 +167,15 @@ const SCOPERTA = (() => {
   };
 
   // Senza credenziali: non finisce nella cronologia e non influenza i consigli dell'account.
-  async function api(punto, corpo) {
+  // `campi`: la sola parte della risposta che serve.
+  async function api(punto, corpo, campi) {
     const client = {
       clientName: 'WEB',
       clientVersion: testoPagina(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || '2.20261222.00.00',
       hl: (document.documentElement.lang || 'en').split('-')[0],
       gl: testoPagina(/"GL":"([A-Z]{2})"/),
     };
-    const r = await fetch(`/youtubei/v1/${punto}?prettyPrint=false`, {
+    const r = await fetch(`/youtubei/v1/${punto}?prettyPrint=false${campi ? `&fields=${encodeURIComponent(campi)}` : ''}`, {
       method: 'POST',
       credentials: 'omit',
       headers: { 'content-type': 'application/json' },

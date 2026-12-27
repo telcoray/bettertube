@@ -22,7 +22,7 @@ const uc = (x) => 'UC' + x.padEnd(22, '0');
 const ric = (id, titolo, canale, { durata = '12:00', data = '2 mesi fa', viste = '40.603 visualizzazioni', ch = uc(id) } = {}) => ({ videoRenderer: { videoId: id, title: { runs: [{ text: titolo }] }, ownerText: { runs: [{ text: canale, navigationEndpoint: { browseEndpoint: { browseId: ch } } }] }, lengthText: { simpleText: durata }, viewCountText: { simpleText: viste }, ownerBadges: [{ metadataBadgeRenderer: { style: 'BADGE_STYLE_TYPE_VERIFIED' } }], shortViewCountText: { simpleText: '40K' }, publishedTimeText: { simpleText: data } } });
 const lock = (id, titolo, canale, pct, musica) => ({ lockupViewModel: { contentId: id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentImage: { thumbnailViewModel: { overlays: [{ thumbnailBottomOverlayViewModel: { badges: [{ thumbnailBadgeViewModel: { text: '22:26', icon: musica ? { sources: [{ clientResource: { imageName: 'MUSIC' } }] } : undefined } }], progressBar: pct ? { thumbnailOverlayProgressBarViewModel: { startPercent: pct } } : undefined } }] } }, metadata: { lockupMetadataViewModel: { title: { content: titolo }, metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: canale } }] }, { metadataParts: [{ text: { content: '158K' }, accessibilityLabel: '158 mila visualizzazioni' }] }] } } } } } });
 const pag = (o) => `<html><script>var ytInitialData = ${JSON.stringify(o)};</script></html>`;
-const chiamate = []; let finti = 0;
+const chiamate = [], etichette = []; let finti = 0;
 const veri = ['vero', 'griglia', 'blocco', 'rotella'].includes(parte);
 const cronologia = veri ? [['HPW3ZLW9ptQ', 'Nightcrawler', 'Gabriel', 1], ['e1G86lhKL18', 'Avoid', 'Lil Peep', 1], ['LiXIoqGXfh8', 'Timeless', 'The Weeknd', 1], ['RtqDDgEmxf4', 'Sippin', 'TRILLPHONK', 1], ['9OdHivIj2gM', 'Chat', 'Streamer'], ['hUYP14z7zOQ', 'Videogiochi', 'MrBeast'], ['DZ1jyoKirY4', 'Bambina', 'Lollo Reactions'], ['HoCQm6SBQ88', 'Video 57', 'Fish Over Chicks Woodworking']] : [['h1', 'Visto', 'CanaleCronologia'], ['h2', 'Visto', 'Cronaca'], ['m1', 'Brano', 'Cantante A', 1], ['m2', 'Brano', 'Cantante B', 1], ['m3', 'Brano', 'Cantante C', 1]];
 function finta(u, corpo) {
@@ -30,6 +30,7 @@ function finta(u, corpo) {
   if (u.pathname === '/feed/history') return pag({ a: cronologia.map(([i, t, c, m]) => lock(i, t, c, 90, m)) });
   if (u.pathname === '/oembed') { const v = new URL(u.searchParams.get('url')).searchParams.get('v'); return ['ok2', 'z1'].includes(v) ? '' : JSON.stringify({ title: v === 'a1' ? 'Ricetta carbonara' : 'Orig ' + v }); }
   if (u.pathname === '/youtubei/v1/player') return JSON.stringify(corpo.videoId === 'ok2' ? { videoDetails: { title: 'Dal player ok2' } } : {});
+  if (u.searchParams.has('fields')) { etichette.push(corpo.videoId); const aiuto = { b2: 15447836, ok1: 15447836, a1: 15569972 }[corpo.videoId]; return JSON.stringify({ engagementPanels: [aiuto ? { howThisWasMadeSectionViewModel: { url: `//support.google.com/youtube/answer/${aiuto}?hl=it` } } : {}] }); }
   if (u.pathname.startsWith('/youtubei/v1/')) chiamate.push([u.pathname.split('/').pop(), corpo.query || corpo.videoId]);
   // Sulla griglia vera i video nuovi sono finti, per non tempestare YouTube di richieste a ogni prova.
   if (veri && parte !== 'vero' && /\/(search|next)$/.test(u.pathname)) return JSON.stringify(Array.from({ length: 20 }, () => { const x = 'nv' + ++finti; return ric(x, 'Titolo di prova ' + x, 'Canale ' + x); }));
@@ -65,7 +66,7 @@ try {
   const check = async (nome, atteso) => { for (let i = 0; i < 30 && await visibili(s) !== atteso; i++) await sleep(100); await sleep(150); assert.equal(await visibili(s), atteso, nome); console.log('ok', nome); };
   const imposta = (dove, x) => ev1(dove, `chrome.storage.local.get('impostazioni').then(d=>chrome.storage.local.set({impostazioni:{...d.impostazioni,...${JSON.stringify(x)}}}))`);
   const pannello = async () => { const x = await open(); await send('Page.navigate', { url: `chrome-extension://${id}/popup.html` }, x); await sleep(400); return x; };
-  if (['filtri', 'registro', 'pannello'].includes(parte)) { await imposta(await pannello(), { quotaNuovi: 0 }); await send('Page.bringToFront', {}, s); }
+  if (['filtri', 'registro', 'pannello'].includes(parte)) { await imposta(await pannello(), { quotaNuovi: 0, nascondiAI: false }); await send('Page.bringToFront', {}, s); }
   if (parte === 'filtri') {
   await go('https://www.youtube.com/');
   await check('visti, Shorts, canale, argomento', 'a1 b2 f1 f2 z1');
@@ -92,8 +93,21 @@ try {
   // y = video di YouTube, n = canale nuovo, m = canale nuovo con un brano
   const sequenza = () => ev1(s, `[...document.querySelectorAll('#contents > *')].filter(e=>e.matches('article,ytd-rich-item-renderer')&&getComputedStyle(e).display!=='none').sort((a,b)=>getComputedStyle(a).order-getComputedStyle(b).order).map(e=>e.tagName!=='ARTICLE'?'y':/Artista/.test(e.innerText)?'m':'n').join('')`);
   const quota = (seq, max) => [...seq].forEach((_, i) => assert.ok(seq.slice(0, i + 1).replace(/[^m]/g, '').length <= max * (i + 1), 'troppa musica: ' + seq));
+  if (parte === 'ai') {
+  // b2 e ok1 hanno l'etichetta AI, a1 solo quella del doppiaggio automatico, t1 lo dice nel titolo.
+  const pop = await pannello(); await imposta(pop, { quotaNuovi: 0 });
+  await go('https://www.youtube.com/'); await send('Page.bringToFront', {}, s);
+  await check('etichetta AI nascosta, doppiaggio automatico no', 'a1 f1 f2 z1');
+  await ev1(s, `document.querySelector('#contents').insertAdjacentHTML('beforeend', ${JSON.stringify(card('t1', 'Un gatto astronauta (AI-Generated)', 'Gatti') + card('t2', 'Omaggio ai film muti', 'Cinema'))})`);
+  await check('titolo che lo dichiara', 'a1 f1 f2 z1 t2');
+  assert.equal(etichette.length, new Set(etichette).size); assert.ok(!etichette.includes('t1'));
+  await sleep(1300); const finora = etichette.length; await go('https://www.youtube.com/'); await check('dopo il ricaricamento', 'a1 f1 f2 z1'); assert.equal(etichette.length, finora); console.log('ok ogni video chiesto una volta sola:', finora);
+  await imposta(pop, { nascondiAI: false }); await check('filtro spento', 'a1 b2 f1 f2 z1');
+  await imposta(pop, { nascondiAI: true, quotaNuovi: 50, interessi: 'scacchi' }); await attendi(`/Nuovo/.test(${nuovi})&&!/Nuovo Uno/.test(${nuovi})`); await sleep(1000);
+  assert.doesNotMatch(await ev1(s, nuovi), /Nuovo Uno/); assert.ok(etichette.includes('ok1')); console.log('ok anche nei canali nuovi:', await ev1(s, nuovi));
+  }
   if (parte === 'nuovi') {
-  const pop = await pannello(); await imposta(pop, { interessi: 'scacchi' });
+  const pop = await pannello(); await imposta(pop, { interessi: 'scacchi', nascondiAI: false });
   await go('https://www.youtube.com/'); await send('Page.bringToFront', {}, s);
   await attendi(nuovi); await sleep(1500);
   const seq = await sequenza(); assert.match(seq, /^(y[nm])+y?$/); quota(seq, 0.2); console.log('ok metà e metà, alternati:', seq);

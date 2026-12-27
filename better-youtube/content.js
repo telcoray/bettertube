@@ -61,7 +61,13 @@
       else el.removeAttribute('data-by-nascosto');
     }
     const filtroYoutube = filtroYoutubeAttivo();
-    const filtro = BY.creaFiltro(impostazioni, visti, { limitaArgomenti: !filtroYoutube });
+    const scelta = BY.creaFiltro(impostazioni, visti, { limitaArgomenti: !filtroYoutube, sintetico: SINTETICI.noto });
+    // L'etichetta AI si chiede solo per i video mostrati: se c'è, la pagina si ridisegna senza.
+    const filtro = (dati, candidato) => {
+      const esito = scelta(dati, candidato);
+      if (!esito && impostazioni.attiva && impostazioni.nascondiAI) SINTETICI.controlla(dati.id, programma);
+      return esito;
+    };
     // Un filtro unico per i video di YouTube e per quelli dei canali nuovi: i limiti valgono sul totale.
     const nuovi = SCOPERTA.prepara({
       imp: impostazioni,
@@ -146,6 +152,7 @@
     impostazioni = BY.completa(dati.impostazioni);
     SCOPERTA.leggiMemoria(dati);
     TITOLI.leggiMemoria(dati.titoli);
+    SINTETICI.leggiMemoria(dati.sintetici);
     const vociVisti = Object.entries(dati).filter(([k]) => k.startsWith(PREFISSO));
     if (vociVisti.length > MASSIMO_VISTI) {
       vociVisti.sort((a, b) => (a[1]?.[1] || 0) - (b[1]?.[1] || 0));
