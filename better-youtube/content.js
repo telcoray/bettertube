@@ -54,6 +54,12 @@
   function applica() {
     programmato = false;
     if (!pronto || location.pathname !== '/') return;
+    if (impostazioni.attiva && impostazioni.nascondiHome) {
+      nascosti = [];
+      totale = 0;
+      SCOPERTA.prepara({ imp: impostazioni, visti, attiva: false, canali: new Set(), ridisegna: applica }).fine();
+      return;
+    }
     const coppie = [];
     for (const el of document.querySelectorAll(SCHEDE)) {
       const dati = leggi(el);
@@ -68,20 +74,22 @@
       if (!esito && impostazioni.attiva && impostazioni.nascondiAI) SINTETICI.controlla(dati.id, programma);
       return esito;
     };
+    const soloNuovi = impostazioni.attiva && impostazioni.quotaNuovi >= 100 && !filtroYoutube;
     // Un filtro unico per i video di YouTube e per quelli dei canali nuovi: i limiti valgono sul totale.
     const nuovi = SCOPERTA.prepara({
       imp: impostazioni,
       visti,
       attiva: impostazioni.attiva && impostazioni.quotaNuovi > 0 && !filtroYoutube,
       canali: new Set(coppie.map(([, d]) => BY.normalizza(d.canale) || d.canale).filter(Boolean)),
+      griglia: document.querySelector(`${GRIGLIA} > #contents`),
       ridisegna: applica,
     });
-    const perOgnuno = impostazioni.quotaNuovi / (100 - impostazioni.quotaNuovi);
+    const perOgnuno = soloNuovi ? 0 : impostazioni.quotaNuovi / (100 - impostazioni.quotaNuovi);
     nascosti = [];
     totale = coppie.length;
     let mostrati = 0;
     for (const [el, dati] of coppie) {
-      const esito = filtro(dati);
+      const esito = soloNuovi ? { tipo: 'nuovi', dettaglio: 'only new channels' } : filtro(dati);
       if (esito) {
         if (el.getAttribute('data-by-nascosto') !== esito.tipo) el.setAttribute('data-by-nascosto', esito.tipo);
         nascosti.push({ ...esito, titolo: dati.titolo, canale: dati.canale });
@@ -92,6 +100,7 @@
       mostrati++;
       nuovi.dopo(el, Math.floor(mostrati * perOgnuno + 1e-9), filtro);
     }
+    if (soloNuovi) nuovi.soloNuovi(Math.max(coppie.length, 24), filtro);
     nuovi.fine();
   }
 
@@ -103,6 +112,7 @@
 
   function aggiornaStile() {
     const mostra = !impostazioni.attiva || !impostazioni.nascondiShorts;
+    document.documentElement.setAttribute('data-by-home', impostazioni.attiva && impostazioni.nascondiHome ? 'nascondi' : 'mostra');
     document.documentElement.setAttribute('data-by-shorts', mostra ? 'mostra' : 'nascondi');
     document.documentElement.toggleAttribute('data-by-senza-finali', impostazioni.attiva && impostazioni.nascondiFinali);
     document.documentElement.setAttribute('data-by-per-riga', impostazioni.attiva ? impostazioni.perRiga : 0);

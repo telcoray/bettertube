@@ -11,8 +11,10 @@ const BY = (() => {
 
   const PREDEFINITE = {
     attiva: true,
+    nascondiHome: false,
     nascondiShorts: true,
     nascondiVisti: true,
+    tieniMusicaVista: false,
     sogliaVisto: 50, // % di video guardata
     nascondiPocheViste: true, // sotto MINIMO_VISTE
     nascondiAI: true, // video fatti con l'AI
@@ -155,7 +157,7 @@ const BY = (() => {
       if (s.id && presenti.has(s.id)) return { tipo: 'doppio', dettaglio: 'already on this page' };
 
       const percentuale = Math.max(s.percentuale || 0, visti[s.id] || 0);
-      if (imp.nascondiVisti && percentuale >= imp.sogliaVisto) {
+      if (imp.nascondiVisti && !(imp.tieniMusicaVista && s.musica) && percentuale >= imp.sogliaVisto) {
         return { tipo: 'visto', dettaglio: `already watched (${Math.round(percentuale)}%)` };
       }
 

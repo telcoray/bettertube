@@ -382,9 +382,9 @@ const SCOPERTA = (() => {
   // YouTube aggiorna la griglia contando i suoi elementi: schede estranee in mezzo gli fanno sbagliare i conti,
   // lascia indietro i segnaposto di caricamento e lo scorrimento si blocca. Perciò le nostre stanno tutte in fondo
   // e solo `order` le fa comparire al loro posto: a parità di `order` viene prima il video di YouTube.
-  function disponi(posti) {
-    const griglia = posti[0]?.[1].parentElement;
-    if (!griglia) {
+  function disponi(posti, grigliaFallback) {
+    const griglia = posti[0]?.[1]?.parentElement || grigliaFallback;
+    if (!griglia || !posti.length) {
       for (const g of document.querySelectorAll('[data-by-mix]')) {
         g.removeAttribute('data-by-mix');
         for (const el of g.children) el.style.order = '';
@@ -399,8 +399,10 @@ const SCOPERTA = (() => {
       if (el.style.order !== ordine) el.style.order = ordine;
     }
     let seguente = null;
+    let ordineSolo = posti.length;
     for (const [nodo, el] of posti.toReversed()) {
-      if (nodo.style.order !== el.style.order) nodo.style.order = el.style.order;
+      const ordine = el ? el.style.order : String(ordineSolo--);
+      if (nodo.style.order !== ordine) nodo.style.order = ordine;
       if (nodo.parentElement !== griglia || nodo.nextElementSibling !== seguente) griglia.insertBefore(nodo, seguente);
       seguente = nodo;
     }
@@ -428,32 +430,35 @@ const SCOPERTA = (() => {
     }
 
     const pronti = attiva && cache
-      ? cache.video.filter((v) => !ignorati.includes(nomeCanale(v)) && (visti[v.id] || 0) < imp.sogliaVisto && !nomi(v.canale).some((n) => canali.has(n)))
+      ? cache.video.filter((v) => !ignorati.includes(nomeCanale(v)) && (!(imp.nascondiVisti && !(imp.tieniMusicaVista && v.musica)) || (visti[v.id] || 0) < imp.sogliaVisto) && !nomi(v.canale).some((n) => canali.has(n)))
       : [];
     const usati = new Set();
-    const posti = []; // [scheda, video di YouTube che la precede]
+    const posti = []; // [scheda, video di YouTube che la precede o null]
     let mancano = false;
 
-    return {
-      dopo(el, dovuti, filtro) {
-        while (attiva && usati.size < dovuti) {
-          const v = pronti.find((x) => !usati.has(x.id) && filtro(x, true) === null);
-          if (!v) {
-            mancano = true;
-            return;
-          }
-          usati.add(v.id);
-          if (!nodi.has(v.id)) nodi.set(v.id, scheda(v));
-          posti.push([nodi.get(v.id), el]);
+    function aggiungiFinoA(el, dovuti, filtro) {
+      while (attiva && usati.size < dovuti) {
+        const v = pronti.find((x) => !usati.has(x.id) && filtro(x, true) === null);
+        if (!v) {
+          mancano = true;
+          return;
         }
-      },
+        usati.add(v.id);
+        if (!nodi.has(v.id)) nodi.set(v.id, scheda(v));
+        posti.push([nodi.get(v.id), el]);
+      }
+    }
+
+    return {
+      dopo: aggiungiFinoA,
+      soloNuovi(quanti, filtro) { aggiungiFinoA(null, quanti, filtro); },
       fine() {
         for (const [id, nodo] of nodi) {
           if (usati.has(id)) continue;
           nodo.remove();
           nodi.delete(id);
         }
-        disponi(posti);
+        disponi(posti, ctx.griglia);
         clearTimeout(attesa);
         if (!attiva || inCorso) return;
         if (!cache) carica(false);

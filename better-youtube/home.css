@@ -1,4 +1,5 @@
 /* Gli Shorts si nascondono via CSS, così non compaiono nemmeno per un istante. */
+html[data-by-home="nascondi"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(a[href^="/shorts/"], ytd-rich-shelf-renderer[is-shorts]),
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
 ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-by-nascosto] {
@@ -45,14 +46,18 @@ ytd-rich-grid-renderer > #contents[data-by-mix] > * { order: 100000; }
 
 /* Video di canali nuovi, mischiati agli altri: stesse misure e stessi colori delle schede di YouTube. */
 .by-scheda {
-  --by-testo: var(--yt-spec-text-primary, #0f0f0f);
-  --by-tenue: var(--yt-spec-text-secondary, #606060);
+  --by-testo: #0f0f0f;
+  --by-tenue: #606060;
   position: relative;
   box-sizing: border-box;
   width: calc(100% / var(--ytd-rich-grid-items-per-row, 4) - var(--ytd-rich-grid-item-margin, 16px));
   margin: 0 calc(var(--ytd-rich-grid-item-margin, 16px) / 2) var(--ytd-rich-grid-row-margin, 32px);
   color: var(--by-testo);
   font: 400 14px/20px Roboto, Arial, sans-serif;
+}
+html[dark] .by-scheda {
+  --by-testo: #f1f1f1;
+  --by-tenue: #aaa;
 }
 /* Caricando altri video YouTube nasconde per un attimo le schede in più: la pagina si accorcerebbe, saltando indietro. */
 .by-scheda[hidden] { display: block !important; }
