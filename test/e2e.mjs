@@ -216,6 +216,28 @@ try {
   }
   const shot = await send('Page.captureScreenshot', { format: 'png' }, s); writeFileSync(out, Buffer.from(shot.data, 'base64'));
   }
+  if (parte === 'altrove') {
+  const pop = await pannello(); await imposta(pop, { quotaNuovi: 0, nascondiAI: false });
+  const inPagina = (html) => ev1(s, `document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(html)})`);
+  const viste = () => ev1(s, `[...document.querySelectorAll('[data-t]')].filter(e=>e.offsetHeight).map(e=>e.dataset.t).join(' ')`);
+  const prova = async (nome, url, html, opzione, tutte, resto) => {
+    await go(url); await send('Page.bringToFront', {}, s); await inPagina(html); assert.equal(await viste(), tutte, nome + ': spento');
+    await imposta(pop, { [opzione]: true }); await sleep(300); assert.equal(await viste(), resto, nome);
+    await imposta(pop, { attiva: false }); await sleep(300); assert.equal(await viste(), tutte, nome + ': estensione spenta');
+    await imposta(pop, { attiva: true, [opzione]: false }); console.log('ok', nome);
+  };
+  const sh = '<a href="/shorts/abc">s</a>', vi = '<a href="/watch?v=a">v</a>';
+  const guida = `<ytd-guide-entry-renderer><a title="Shorts" data-t="menu">S</a></ytd-guide-entry-renderer><ytd-mini-guide-entry-renderer><a title="Shorts" data-t="mini">S</a></ytd-mini-guide-entry-renderer><ytd-guide-entry-renderer><a title="Home" data-t="casa">H</a></ytd-guide-entry-renderer>`;
+  await prova('Shorts nella ricerca e nel menu', 'https://www.youtube.com/results?search_query=x', guida + `<ytd-search><grid-shelf-view-model><p data-t="fila">${sh}</p></grid-shelf-view-model><ytd-video-renderer><p data-t="corto">${sh}</p></ytd-video-renderer><ytd-video-renderer><p data-t="video">${vi}</p></ytd-video-renderer></ytd-search>`, 'nascondiShortsAltrove', 'menu mini casa fila corto video', 'casa video');
+  await prova('Shorts nelle iscrizioni, non nei canali', 'https://www.youtube.com/feed/subscriptions', `<ytd-browse page-subtype="subscriptions"><ytd-rich-section-renderer><p data-t="fila">${sh}</p></ytd-rich-section-renderer><ytd-rich-item-renderer><p data-t="video">${vi}</p></ytd-rich-item-renderer></ytd-browse><ytd-browse page-subtype="channels"><ytd-rich-item-renderer><p data-t="canale">${sh}</p></ytd-rich-item-renderer></ytd-browse>`, 'nascondiShortsAltrove', 'fila video canale', 'video canale');
+  const lato = `<ytd-watch-flexy><div id="secondary"><ytd-playlist-panel-renderer><p data-t="playlist">p</p></ytd-playlist-panel-renderer><div id="related"><p data-t="consigliati">c</p></div></div><ytd-comments><p data-t="commenti">c</p></ytd-comments></ytd-watch-flexy>`;
+  await prova('consigliati accanto al video', 'https://www.youtube.com/watch?v=a1', lato, 'nascondiConsigliati', 'playlist consigliati commenti', 'playlist commenti');
+  await prova('commenti', 'https://www.youtube.com/watch?v=a1', lato, 'nascondiCommenti', 'playlist consigliati commenti', 'playlist consigliati');
+  await go('https://www.youtube.com/watch?v=a1');
+  await ev1(s, `(()=>{document.querySelector('#movie_player').insertAdjacentHTML('beforeend','<div class="ytp-autonav-toggle-button" aria-checked="true"></div>');window.clic=0;const b=document.querySelector('.ytp-autonav-toggle-button');b.onclick=()=>{clic++;b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}})()`);
+  const auto = () => ev1(s, `clic+' '+document.querySelector('.ytp-autonav-toggle-button').getAttribute('aria-checked')`);
+  await sleep(3500); assert.equal(await auto(), '0 true'); await imposta(pop, { spegniAutoplay: true }); await sleep(7000); assert.equal(await auto(), '1 false'); console.log('ok autoplay spento una volta sola');
+  }
   if (parte === 'registro') {
   await go('https://www.youtube.com/watch?v=a1&finto=altro'); await sleep(3500);
   await go('https://www.youtube.com/');

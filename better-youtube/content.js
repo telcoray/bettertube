@@ -111,6 +111,9 @@
     const mostra = !impostazioni.attiva || !impostazioni.nascondiShorts;
     document.documentElement.setAttribute('data-by-shorts', mostra ? 'mostra' : 'nascondi');
     document.documentElement.toggleAttribute('data-by-senza-finali', impostazioni.attiva && impostazioni.nascondiFinali);
+    document.documentElement.toggleAttribute('data-by-senza-consigliati', impostazioni.attiva && impostazioni.nascondiConsigliati);
+    document.documentElement.toggleAttribute('data-by-senza-commenti', impostazioni.attiva && impostazioni.nascondiCommenti);
+    document.documentElement.toggleAttribute('data-by-senza-shorts-altrove', impostazioni.attiva && impostazioni.nascondiShortsAltrove);
     document.documentElement.setAttribute('data-by-per-riga', impostazioni.attiva ? impostazioni.perRiga : 0);
   }
 
@@ -119,6 +122,8 @@
   const timer = setInterval(() => {
     if (!chrome.runtime?.id) return clearInterval(timer); // estensione ricaricata o rimossa
     if (!pronto || location.pathname !== '/watch') return;
+    // L'interruttore del player: YouTube ricorda la scelta, quindi di solito basta una volta.
+    if (impostazioni.attiva && impostazioni.spegniAutoplay) document.querySelector('ytd-watch-flexy #movie_player .ytp-autonav-toggle-button[aria-checked="true"]')?.click();
     const id = new URLSearchParams(location.search).get('v');
     const player = document.querySelector('ytd-watch-flexy #movie_player');
     const video = player?.querySelector('video');

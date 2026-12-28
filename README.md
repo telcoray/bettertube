@@ -25,11 +25,17 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 
 **Hide**
 - Shorts
-- Videos you have already watched, from 10% to 90% of the video (default 50%)
+- Videos you have already watched, from 10% to 90% of the video (default 50%). You can keep music you have already played
 - Videos under 1K views
 - Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
 - Videos older than 3 months, 1 month or 2 weeks (off by default)
-- Suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards (off by default)
+
+**Hide outside the homepage**, all off by default
+- Shorts in search, subscriptions and the side menu. Channel pages keep them
+- Suggestions next to the video. Playlists and live chat stay
+- Suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards
+- Comments
+- Autoplay: switches it off in YouTube's player. YouTube remembers it, so turning this option off doesn't switch autoplay back on
 
 **Limit repeats**, counted over 42 videos in a row
 - Same channel: 1 by default
@@ -40,7 +46,7 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 If YouTube only recommends a handful of channels, the channel, topic and word limits loosen by themselves, so the page doesn't end after a few rows. Inside a YouTube category such as *Music* or *Gaming*, topic, word and music limits are off.
 
 **Discover new channels**
-- Mixes in videos from channels you don't follow and haven't watched: none, 25%, 50% (default) or 75% of the page
+- Mixes in videos from channels you don't follow and haven't watched: none, 25%, 50% (default), 75% or 100% of the page
 - Finds them from the interests you write down and from videos related to your history
 - They look like any other video. Hover one and click ✕ to stop seeing that channel
 
@@ -94,7 +100,7 @@ Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
 | `scoperta.js` | Finds videos from new channels and mixes them in |
 | `titoli.js` | Looks up original titles |
 | `sintetici.js` | Checks which videos YouTube labels as made with AI |
-| `home.css` | Styles for the homepage and the player |
+| `home.css` | Styles for the homepage, the video page and hidden Shorts |
 | `popup.*` | Settings panel |
 
 The tests need Node.js, Git Bash and Chrome in its default Windows location. They use temporary Chrome profiles, never yours:
