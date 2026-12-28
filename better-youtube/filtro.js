@@ -11,7 +11,6 @@ const BY = (() => {
 
   const PREDEFINITE = {
     attiva: true,
-    nascondiHome: false,
     nascondiShorts: true,
     nascondiVisti: true,
     tieniMusicaVista: false,

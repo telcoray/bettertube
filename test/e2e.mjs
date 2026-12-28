@@ -22,8 +22,8 @@ const uc = (x) => 'UC' + x.padEnd(22, '0');
 const ric = (id, titolo, canale, { durata = '12:00', data = '2 mesi fa', viste = '40.603 visualizzazioni', ch = uc(id) } = {}) => ({ videoRenderer: { videoId: id, title: { runs: [{ text: titolo }] }, ownerText: { runs: [{ text: canale, navigationEndpoint: { browseEndpoint: { browseId: ch } } }] }, lengthText: { simpleText: durata }, viewCountText: { simpleText: viste }, ownerBadges: [{ metadataBadgeRenderer: { style: 'BADGE_STYLE_TYPE_VERIFIED' } }], shortViewCountText: { simpleText: '40K' }, publishedTimeText: { simpleText: data } } });
 const lock = (id, titolo, canale, pct, musica) => ({ lockupViewModel: { contentId: id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentImage: { thumbnailViewModel: { overlays: [{ thumbnailBottomOverlayViewModel: { badges: [{ thumbnailBadgeViewModel: { text: '22:26', icon: musica ? { sources: [{ clientResource: { imageName: 'MUSIC' } }] } : undefined } }], progressBar: pct ? { thumbnailOverlayProgressBarViewModel: { startPercent: pct } } : undefined } }] } }, metadata: { lockupMetadataViewModel: { title: { content: titolo }, metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: canale } }] }, { metadataParts: [{ text: { content: '158K' }, accessibilityLabel: '158 mila visualizzazioni' }] }] } } } } } });
 const pag = (o) => `<html><script>var ytInitialData = ${JSON.stringify(o)};</script></html>`;
-const chiamate = [], etichette = []; let finti = 0;
-const veri = ['vero', 'griglia', 'blocco', 'rotella'].includes(parte);
+const chiamate = [], etichette = []; let finti = 0, scorta = Infinity;
+const veri = ['vero', 'griglia', 'blocco', 'rotella', 'cento'].includes(parte);
 const cronologia = veri ? [['HPW3ZLW9ptQ', 'Nightcrawler', 'Gabriel', 1], ['e1G86lhKL18', 'Avoid', 'Lil Peep', 1], ['LiXIoqGXfh8', 'Timeless', 'The Weeknd', 1], ['RtqDDgEmxf4', 'Sippin', 'TRILLPHONK', 1], ['9OdHivIj2gM', 'Chat', 'Streamer'], ['hUYP14z7zOQ', 'Videogiochi', 'MrBeast'], ['DZ1jyoKirY4', 'Bambina', 'Lollo Reactions'], ['HoCQm6SBQ88', 'Video 57', 'Fish Over Chicks Woodworking']] : [['h1', 'Visto', 'CanaleCronologia'], ['h2', 'Visto', 'Cronaca'], ['m1', 'Brano', 'Cantante A', 1], ['m2', 'Brano', 'Cantante B', 1], ['m3', 'Brano', 'Cantante C', 1]];
 function finta(u, corpo) {
   if (u.pathname === '/feed/channels') return pag({ a: [{ channelRenderer: { channelId: uc('iscritto') } }] });
@@ -33,7 +33,7 @@ function finta(u, corpo) {
   if (u.searchParams.has('fields')) { etichette.push(corpo.videoId); const aiuto = { b2: 15447836, ok1: 15447836, a1: 15569972 }[corpo.videoId]; return JSON.stringify({ engagementPanels: [aiuto ? { howThisWasMadeSectionViewModel: { url: `//support.google.com/youtube/answer/${aiuto}?hl=it` } } : {}] }); }
   if (u.pathname.startsWith('/youtubei/v1/')) chiamate.push([u.pathname.split('/').pop(), corpo.query || corpo.videoId]);
   // Sulla griglia vera i video nuovi sono finti, per non tempestare YouTube di richieste a ogni prova.
-  if (veri && parte !== 'vero' && /\/(search|next)$/.test(u.pathname)) return JSON.stringify(Array.from({ length: 20 }, () => { const x = 'nv' + ++finti; return ric(x, 'Titolo di prova ' + x, 'Canale ' + x); }));
+  if (veri && parte !== 'vero' && /\/(search|next)$/.test(u.pathname)) return JSON.stringify(Array.from({ length: finti < scorta ? 20 : 0 }, () => { const x = 'nv' + ++finti; return ric(x, 'Titolo di prova ' + x, 'Canale ' + x); }));
   if (u.pathname === '/youtubei/v1/search') return JSON.stringify([
     ric('s1', 'Scacchi iscritto', 'Iscritto', { ch: uc('iscritto') }), ric('s2', 'Scacchi home', 'Viaggi'), ric('s3', 'Breve', 'Corto', { durata: '0:40' }),
     ric('s4', 'Nessuno', 'Vuoto', { viste: '12 visualizzazioni' }), ric('s5', 'Dalla cronologia', 'CanaleCronologia'),
@@ -147,6 +147,9 @@ try {
   await imposta(pop, { maxEta: 0, nascondiPocheViste: false }); await sleep(2500); await attendi(nuovi);
   await ev1(s, `document.getElementById('chip2').setAttribute('aria-selected','true');document.querySelector('[role=tab]').setAttribute('aria-selected','false')`);
   await attendi(`!document.querySelector('.by-scheda')`); console.log('ok niente canali nuovi dentro i filtri di YouTube');
+  await imposta(pop, { quotaNuovi: 100 });
+  await go('https://www.youtube.com/'); await attendi(nuovi); await sleep(500); assert.match(await sequenza(), /^[nm]+$/); await ev1(pop, `chrome.storage.local.remove('canaliHome')`); await sleep(500);
+  assert.deepEqual(await ev1(pop, `chrome.storage.local.get('canaliHome').then(d=>Object.keys(d.canaliHome||{}))`), []); console.log('ok quota 100%: solo canali nuovi, quelli nascosti non diventano noti');
   }
   if (parte === 'vero') {
   const pop = await pannello(); await imposta(pop, { interessi: 'falegnameria\nstoria romana\nastronomia', perRiga: 5 });
@@ -156,9 +159,9 @@ try {
   await attendi(`document.querySelectorAll('.by-scheda').length>=15`, 20000); await sleep(2500);
   console.log(await sequenza(), chiamate.length, 'richieste vere\n' + await ev1(s, `[...document.querySelectorAll('.by-scheda')].map(e=>[e.querySelector('.by-titolo'),e.querySelector('.by-canale'),e.querySelector('.by-viste'),e.querySelector('.by-data')].map(x=>x?.textContent).join(' | ')+(e.querySelector('.by-spunta')?' ✓':'')+(e.querySelector('.by-avatar img')?.naturalWidth?'':' SENZA ICONA')).join('\\n')`));
   }
-  if (['griglia', 'blocco', 'rotella'].includes(parte)) {
+  if (['griglia', 'blocco', 'rotella', 'cento'].includes(parte)) {
   // La griglia vera di YouTube (pagina di un canale), con una copia dell'estensione puntata lì.
-  const pop = await pannello(); await imposta(pop, { interessi: 'falegnameria\nstoria romana', maxCanale: 0, maxArgomento: 0, maxParola: 0, maxMusica: 100, perRiga: 4, ...(parte === 'blocco' ? { maxEta: 14, quotaNuovi: 0 } : {}), ...JSON.parse(process.env.IMP || '{}') });
+  const pop = await pannello(); await imposta(pop, { interessi: 'falegnameria\nstoria romana', maxCanale: 0, maxArgomento: 0, maxParola: 0, maxMusica: 100, perRiga: 4, ...(parte === 'blocco' ? { maxEta: 14, quotaNuovi: 0 } : parte === 'cento' ? { quotaNuovi: 100 } : {}), ...JSON.parse(process.env.IMP || '{}') });
   if (process.env.RETE) await send('Network.enable', {}, s);
   await send('Fetch.enable', { patterns: ['youtubei/v1/search', 'youtubei/v1/next', 'oembed', 'feed/history', 'feed/channels'].map((x) => ({ urlPattern: `https://www.youtube.com/${x}*` })) }, s); await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false }, s);
   await send('Page.navigate', { url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' }, s); await send('Page.bringToFront', {}, s);
@@ -174,6 +177,15 @@ try {
   assert.ok(r.storia.every((x) => Number(x.split('/')[4]) <= 1), 'segnaposto di YouTube lasciati indietro');
   const dati = await ev1(s, `[document.querySelector('ytd-rich-grid-renderer').data?.contents?.filter(c=>c.richItemRenderer).length,document.querySelectorAll('ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer').length]`); console.log('video nei dati di YouTube / in pagina:', dati);
   assert.ok(r.salti.every((x) => { const [a, b] = x.split('>'); return a - b < 300; }), 'la pagina salta indietro'); assert.equal(r.righe.length, 0, 'la griglia si accorcia');
+  } else if (parte === 'cento') {
+  // Solo canali nuovi: YouTube carica finché ce ne sono, poi si ferma.
+  await attendi(`document.querySelectorAll('.by-scheda').length>5`, 20000);
+  const conta = () => ev1(s, `['ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer','.by-scheda','ytd-rich-item-renderer:not([data-by-nascosto]) h3'].map(x=>document.querySelectorAll(x).length)`);
+  const scorri = async (volte) => { for (let i = 0; i < volte; i++) { await ev1(s, `window.scrollTo(0, document.documentElement.scrollHeight)`); await sleep(1000); } };
+  const inizio = await conta(); await scorri(6); const pieno = await conta(); console.log('YouTube/nostre/YouTube visibili:', inizio, pieno);
+  assert.ok(pieno[0] > inizio[0] && pieno[1] > inizio[1], 'con altri video nuovi la pagina deve continuare');
+  scorta = 0; await scorri(8); const fermo = await conta(); await sleep(5000); const poi = await conta(); console.log('finiti i video nuovi:', fermo, poi);
+  assert.equal(poi[0], fermo[0], 'YouTube carica all\'infinito'); assert.equal(poi[2], 0); assert.ok(poi[1] >= pieno[1]);
   } else if (parte === 'blocco') {
   // Quasi tutti i video sono vecchi, quindi nascosti: YouTube deve continuare a caricarne.
   await attendi(`document.querySelectorAll('ytd-rich-item-renderer h3 a').length>20`, 20000);

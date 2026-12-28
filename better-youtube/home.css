@@ -1,5 +1,5 @@
 /* Gli Shorts si nascondono via CSS, così non compaiono nemmeno per un istante. */
-html[data-by-home="nascondi"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html[data-by-esauriti] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-continuation-item-renderer,
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(a[href^="/shorts/"], ytd-rich-shelf-renderer[is-shorts]),
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
 ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-by-nascosto] {

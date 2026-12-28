@@ -452,6 +452,7 @@ const SCOPERTA = (() => {
     return {
       dopo: aggiungiFinoA,
       soloNuovi(quanti, filtro) { aggiungiFinoA(null, quanti, filtro); },
+      mancano: () => mancano,
       fine() {
         for (const [id, nodo] of nodi) {
           if (usati.has(id)) continue;

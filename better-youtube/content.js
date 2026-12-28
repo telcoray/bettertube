@@ -54,12 +54,6 @@
   function applica() {
     programmato = false;
     if (!pronto || location.pathname !== '/') return;
-    if (impostazioni.attiva && impostazioni.nascondiHome) {
-      nascosti = [];
-      totale = 0;
-      SCOPERTA.prepara({ imp: impostazioni, visti, attiva: false, canali: new Set(), ridisegna: applica }).fine();
-      return;
-    }
     const coppie = [];
     for (const el of document.querySelectorAll(SCHEDE)) {
       const dati = leggi(el);
@@ -80,7 +74,8 @@
       imp: impostazioni,
       visti,
       attiva: impostazioni.attiva && impostazioni.quotaNuovi > 0 && !filtroYoutube,
-      canali: new Set(coppie.map(([, d]) => BY.normalizza(d.canale) || d.canale).filter(Boolean)),
+      // Con soli canali nuovi quelli di YouTube restano nascosti: l'utente non li ha visti, quindi non diventano noti.
+      canali: new Set((soloNuovi ? [] : coppie).map(([, d]) => BY.normalizza(d.canale) || d.canale).filter(Boolean)),
       griglia: document.querySelector(`${GRIGLIA} > #contents`),
       ridisegna: applica,
     });
@@ -101,6 +96,8 @@
       nuovi.dopo(el, Math.floor(mostrati * perOgnuno + 1e-9), filtro);
     }
     if (soloNuovi) nuovi.soloNuovi(Math.max(coppie.length, 24), filtro);
+    // Finiti i video nuovi la pagina non si allunga più: il segnaposto di YouTube resterebbe in vista, caricando all'infinito.
+    document.documentElement.toggleAttribute('data-by-esauriti', soloNuovi && nuovi.mancano());
     nuovi.fine();
   }
 
@@ -112,7 +109,6 @@
 
   function aggiornaStile() {
     const mostra = !impostazioni.attiva || !impostazioni.nascondiShorts;
-    document.documentElement.setAttribute('data-by-home', impostazioni.attiva && impostazioni.nascondiHome ? 'nascondi' : 'mostra');
     document.documentElement.setAttribute('data-by-shorts', mostra ? 'mostra' : 'nascondi');
     document.documentElement.toggleAttribute('data-by-senza-finali', impostazioni.attiva && impostazioni.nascondiFinali);
     document.documentElement.setAttribute('data-by-per-riga', impostazioni.attiva ? impostazioni.perRiga : 0);
