@@ -2,7 +2,7 @@
 <h1 align="center">BetterTube</h1>
 <p align="center">A small Chrome extension that makes the YouTube homepage worth scrolling again.</p>
 
-The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
+The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet. It can also hide Shorts, suggestions and comments on the rest of YouTube, and turn off autoplay.
 
 ![Turning BetterTube on: Shorts, AI-generated and watched videos and repeats disappear, new channels fill the gaps, and one of them is dismissed with ✕](docs/demo.gif)
 
@@ -87,6 +87,7 @@ BetterTube has no server and no analytics. Its only extension permission is `sto
 - The *Made with AI* label depends on creators declaring it or YouTube detecting it, so some AI videos stay. The label is checked after a video appears, so an AI video can show for a moment before it is hidden.
 - YouTube changes its page often, and any change can break the extension until it is updated.
 - The ⋮ menu is missing on videos added by BetterTube.
+- With **New channels** at 100%, the page ends when BetterTube runs out of new videos, and starts again when it finds more.
 - After many requests in a short time YouTube may refuse new ones for a while. The rest keeps working.
 
 ## Development
