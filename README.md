@@ -58,7 +58,7 @@ If YouTube only recommends a handful of channels, the channel, topic and word li
 
 Click the extension icon to change anything. The panel follows your light or dark theme, and **Hidden videos** lists what was hidden and why.
 
-<p align="center"><img src="docs/popup.png" width="640" alt="BetterTube settings panel in light and dark theme"></p>
+<p align="center"><img src="docs/popup.png" width="560" alt="BetterTube settings panel in light and dark theme"></p>
 
 ## Installation
 

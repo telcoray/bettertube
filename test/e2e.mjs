@@ -46,12 +46,14 @@ const p = spawn(exe, ['--headless=new', '--remote-debugging-pipe', '--enable-uns
 let n = 0, buf = ''; const wait = new Map(); const errors = [];
 p.stdio[4].on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\0')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); if (m.id) { const [ok, ko] = wait.get(m.id); m.error ? ko(new Error(m.error.message)) : ok(m.result); } else ev(m); } });
 const send = (method, params = {}, sessionId) => new Promise((ok, ko) => { wait.set(++n, [ok, ko]); p.stdio[3].write(JSON.stringify({ id: n, method, params, sessionId }) + '\0'); });
+// YouTube comprime alcune sue richieste: non sono JSON e qui non servono.
+const leggiCorpo = (testo) => { try { return JSON.parse(testo || '{}'); } catch { return {}; } };
 function ev(m) {
   if (process.env.RETE && m.method === 'Network.responseReceived' && /youtubei|oembed|feed\//.test(m.params.response.url)) console.log(Math.round(performance.now()), m.params.response.status, m.params.response.url.replace('https://www.youtube.com', '').slice(0, 70));
   if (process.env.RETE && m.method === 'Network.loadingFailed') console.log(Math.round(performance.now()), 'fallita', m.params.errorText);
   if (process.env.RETE && m.method === 'Runtime.consoleAPICalled' && m.params.args.some((x) => /BetterTube/.test(x.value))) console.log('console', m.params.args.map((x) => x.value || x.description).join(' '));
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
-  if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url); if (parte === 'vero' && /^\/(youtubei\/|oembed)/.test(u.pathname)) { chiamate.push(u.pathname); return send('Fetch.continueRequest', { requestId: m.params.requestId }, m.sessionId); } const b = u.pathname === '/' ? home : u.pathname === '/watch' ? watch(u.searchParams.get('finto') || u.searchParams.get('v')) : finta(u, JSON.parse(m.params.request.postData || '{}')); send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html' }], body: Buffer.from(b).toString('base64') }, m.sessionId); }
+  if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url); if (parte === 'vero' && /^\/(youtubei\/|oembed)/.test(u.pathname)) { chiamate.push(u.pathname); return send('Fetch.continueRequest', { requestId: m.params.requestId }, m.sessionId); } const b = u.pathname === '/' ? home : u.pathname === '/watch' ? watch(u.searchParams.get('finto') || u.searchParams.get('v')) : finta(u, leggiCorpo(m.params.request.postData)); send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/html' }], body: Buffer.from(b).toString('base64') }, m.sessionId); }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const open = async () => { const { targetId } = await send('Target.createTarget', { url: 'about:blank' }); const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }); await send('Runtime.enable', {}, sessionId); await send('Page.enable', {}, sessionId); return sessionId; };
@@ -287,11 +289,16 @@ try {
   await ev1(pop, `chrome.storage.local.remove('impostazioni')`); await send('Page.bringToFront', {}, pop);
   for (const tema of ['light', 'dark']) {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: tema }] }, pop); await send('Page.reload', {}, pop); await sleep(500);
-    await send('Emulation.setDeviceMetricsOverride', { width: 348, height: 860, deviceScaleFactor: 1.5, mobile: false }, pop); await sleep(200);
-    assert.ok(await ev1(pop, `document.documentElement.scrollWidth<=348`), 'il pannello esce in larghezza');
+    await send('Emulation.setDeviceMetricsOverride', { width: 564, height: 600, deviceScaleFactor: 1.5, mobile: false }, pop); await sleep(200);
+    assert.ok(await ev1(pop, `document.documentElement.scrollWidth<=564`), 'il pannello esce in larghezza');
+    assert.ok(await ev1(pop, `document.documentElement.scrollHeight<=600`), 'per vedere tutte le opzioni bisogna scorrere');
     const foto = async (n) => writeFileSync(out.replace('.png', `-${tema}${n}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' }, pop)).data, 'base64'));
     await foto('');
-    if (tema === 'light') await ev1(pop, `document.querySelectorAll('details').forEach(d=>d.open=!d.open)`);
+    for (const x of ['argomenti', 'nascosti', 'registro', 'filtri']) {
+      await ev1(pop, `document.getElementById('s-${x}').click()`);
+      assert.equal(await ev1(pop, `[...document.querySelectorAll('[role=tabpanel]')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.id.replace('v-','')).join()`), x);
+      assert.ok(await ev1(pop, `document.documentElement.scrollHeight<=600`), 'la scheda ' + x + ' allunga il pannello'); if (x !== 'filtri') await foto('-' + x);
+    }
     const [x, y] = await ev1(pop, `(()=>{const r=document.querySelector('[data-imp=${tema === 'light' ? 'maxEta' : 'maxMusica'}]').getBoundingClientRect();return [r.x+20,r.y+10]})()`);
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, pop);
     await sleep(300); await foto('-aperto');

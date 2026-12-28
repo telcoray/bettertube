@@ -29,7 +29,7 @@ const foto = async (s, nome) => { const { data } = await send('Page.captureScree
 
 try {
   const { id } = await send('Extensions.loadUnpacked', { path: resolve(qui, '../better-youtube') });
-  const pannello = await apri(400, 900, 2);
+  const pannello = await apri(564, 400, 2);
   await send('Page.navigate', { url: `chrome-extension://${id}/popup.html` }, pannello); await sleep(500);
   const imposta = (x) => js(pannello, `chrome.storage.local.get('impostazioni').then(d=>chrome.storage.local.set({impostazioni:{...d.impostazioni,...${JSON.stringify(x)}}}))`);
 
@@ -56,19 +56,20 @@ try {
   await js(confronto, `document.body.style.cssText='margin:0;overflow:hidden;padding:24px 40px;display:grid;grid-template-columns:640px 640px;gap:10px 40px;font:600 20px Arial;color:#0f0f0f;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML=${JSON.stringify(['Last seconds: before', 'Last seconds: after', 'Video ended: before', 'Video ended: after'].reduce((r, t, i) => { r[Math.floor(i / 2)][0] += `<div>${t}</div>`; r[Math.floor(i / 2)][1] += `<img src="data:image/png;base64,${finali[i]}" style="width:640px;height:360px;border-radius:14px;margin-bottom:12px">`; return r; }, [['', ''], ['', '']]).flat().join(''))}`);
   await sleep(500); await foto(confronto, 'end.png');
 
-  // Pannello chiaro e scuro affiancati, senza la parte che scorre.
+  // Pannello chiaro e scuro uno sopra l'altro, senza la parte che scorre.
   const lati = [];
   for (const tema of ['light', 'dark']) {
     await send('Page.bringToFront', {}, pannello);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: tema }] }, pannello);
     await send('Page.reload', {}, pannello); await sleep(600);
+    while (!await js(pannello, `document.readyState==='complete'&&document.styleSheets.length>0`)) await sleep(100);
     const [w, h] = await js(pannello, `[document.body.offsetWidth, document.documentElement.scrollHeight]`);
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: false }, pannello); await sleep(300);
     lati.push([await foto(pannello), w, h]);
   }
   const [, w, h] = lati[0];
-  const insieme = await apri(w * 2 + 120, h + 80, 2);
-  await js(insieme, `document.body.style.cssText='margin:0;display:flex;gap:40px;padding:40px;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML=${JSON.stringify(lati.map(([d]) => `<img src="data:image/png;base64,${d}" style="width:${w}px;height:${h}px;border-radius:14px;box-shadow:0 8px 30px #0004">`).join(''))}`);
+  const insieme = await apri(w + 80, h * 2 + 120, 2);
+  await js(insieme, `document.body.style.cssText='margin:0;display:flex;flex-direction:column;gap:40px;padding:40px;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML=${JSON.stringify(lati.map(([d]) => `<img src="data:image/png;base64,${d}" style="width:${w}px;height:${h}px;border-radius:14px;box-shadow:0 8px 30px #0004">`).join(''))}`);
   await sleep(500); await foto(insieme, 'popup.png');
 } catch (e) { process.exitCode = 1; console.error(e); }
 p.kill(); process.exit();

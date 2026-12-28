@@ -65,6 +65,25 @@ async function mostraConteggio() {
     $('ignorati').hidden = true;
   });
 
+  const schede = [...document.querySelectorAll('[role="tab"]')];
+  const mostra = (scelta) => {
+    for (const s of schede) {
+      s.setAttribute('aria-selected', s === scelta);
+      s.tabIndex = s === scelta ? 0 : -1;
+      $(s.getAttribute('aria-controls')).hidden = s !== scelta;
+    }
+  };
+  schede.forEach((s, i) => {
+    s.addEventListener('click', () => mostra(s));
+    s.addEventListener('keydown', (e) => {
+      const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!passo) return;
+      const altra = schede.at((i + passo) % schede.length);
+      mostra(altra);
+      altra.focus();
+    });
+  });
+
   let attesaSvuota = null;
   $('svuota').addEventListener('click', async () => {
     const btn = $('svuota');
