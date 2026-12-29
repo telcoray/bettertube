@@ -1,8 +1,10 @@
 <p align="center"><img src="better-youtube/icons/logo.svg" width="96" alt=""></p>
 <h1 align="center">BetterTube</h1>
-<p align="center">A small Chrome extension that makes the YouTube homepage worth scrolling again.</p>
+<p align="center">A small Chrome extension that makes YouTube worth scrolling again.</p>
 
-The homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet. It can also hide Shorts, suggestions and comments on the rest of YouTube, and turn off autoplay.
+YouTube's homepage keeps showing videos you have already watched, the same few channels, Shorts, and hours of focus music because you played it once. BetterTube hides the repeats and fills half of the page with channels you don't know yet.
+
+It also puts your subscriptions first: they move to the top of the side menu, with the channels that just published before the others. On the rest of YouTube it can hide Shorts, suggestions and comments, and turn off autoplay.
 
 ![Turning BetterTube on: Shorts, AI-generated and watched videos and repeats disappear, new channels fill the gaps, and one of them is dismissed with ✕](docs/demo.gif)
 
@@ -15,7 +17,7 @@ The homepage keeps showing videos you have already watched, the same few channel
 | --- | --- |
 | ![Homepage with Shorts, watched videos, an AI-generated video, repeated channels and lots of focus music](docs/before.png) | ![Same homepage with BetterTube: no Shorts, no watched or AI-generated videos, one video per channel, and new channels mixed in](docs/after.png) |
 
-With **Suggestions at video end** turned on, the player stays clean when a video ends:
+With **Hide suggestions at video end** turned on, the player stays clean when a video ends:
 
 ![The end of a video in a demo player, before and after: the creator's cards and the grid of suggestions disappear](docs/end.png)
 
@@ -23,21 +25,15 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 
 ## Features
 
+### Homepage
+
 **Hide**
 - Shorts
 - Rows of videos reserved for paying channel members
-- Videos you have already watched, from 10% to 90% of the video (default 50%). You can keep music you have already played
 - Videos under 1K views
 - Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
+- Videos you have already watched, from 10% to 90% of the video (default 50%). You can keep music you have already played
 - Videos older than 3 months, 1 month or 2 weeks (off by default)
-
-**Hide outside the homepage**, off by default except the first one
-- *Most relevant* row at the top of the subscriptions page
-- Shorts in search, subscriptions and the side menu. Channel pages keep them
-- Suggestions next to the video. Playlists and live chat stay
-- Suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards
-- Comments
-- Autoplay: switches it off in YouTube's player. YouTube remembers it, so turning this option off doesn't switch autoplay back on
 
 **Limit repeats**, counted over 42 videos in a row
 - Same channel: 1 by default
@@ -47,21 +43,39 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 
 If YouTube only recommends a handful of channels, the channel, topic and word limits loosen by themselves, so the page doesn't end after a few rows. Inside a YouTube category such as *Music* or *Gaming*, topic, word and music limits are off.
 
-**Discover new channels**
+**New channels**
 - Mixes in videos from channels you don't follow and haven't watched: none, 25%, 50% (default), 75% or 100% of the page
 - Finds them from the interests you write down and from videos related to your history
 - They look like any other video. Hover one and click ✕ to stop seeing that channel
 
-**Layout**
-- 3 to 7 videos per row, on the homepage and in subscriptions
-- Subscriptions right below Home in the side menu, and Shorts at the bottom
-- Channels under Subscriptions sorted by latest video instead of A to Z. Channels with no recent video stay in alphabetical order after the others
+**Display**
+- 3 to 7 videos per row, also on the subscriptions page
+- Original titles instead of YouTube's automatic translations (off by default)
 - No half-empty rows: YouTube's sections wait for the row above them to fill up
-- Original titles instead of YouTube's automatic translations
+
+### Rest of YouTube
+
+<img src="docs/menu.png" width="450" alt="Side menu before and after: Subscriptions moves right below Home with the channels that published most recently first, and Shorts moves to the bottom">
+
+**Side menu**
+- Subscriptions right below Home, and Shorts at the bottom
+- Channels sorted by latest video instead of A to Z. Channels with no recent video stay in alphabetical order after the others
+
+**Subscriptions page**
+- Hides the *Most relevant* row at the top. No video is filtered out
+
+**Video page**, all off by default
+- Hide suggestions next to the video. Playlists and live chat stay
+- Hide suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards
+- Hide comments
+- Turn off autoplay in YouTube's player. YouTube remembers it, so turning this option off doesn't switch autoplay back on
+
+**Search, subscriptions and side menu**
+- Hide Shorts (off by default). Channel pages keep them
 
 ## Settings
 
-Click the extension icon to change anything. The panel follows your light or dark theme, and **Activity** lists what was hidden and why. Settings are grouped by where they act: the homepage or the rest of YouTube.
+Click the extension icon to change anything. The **Homepage** and **Rest of YouTube** tabs follow the list above. **Activity** shows what was hidden and why, the watch log and the channels you dismissed. The panel follows your light or dark theme.
 
 <p align="center"><img src="docs/popup.png" width="560" alt="BetterTube settings panel in light and dark theme"></p>
 
@@ -92,7 +106,7 @@ BetterTube has no server and no analytics. Its only extension permission is `sto
 - The *Made with AI* label depends on creators declaring it or YouTube detecting it, so some AI videos stay. The label is checked after a video appears, so an AI video can show for a moment before it is hidden.
 - YouTube changes its page often, and any change can break the extension until it is updated.
 - The ⋮ menu is missing on videos added by BetterTube.
-- With **New channels** at 100%, the page ends when BetterTube runs out of new videos, and starts again when it finds more.
+- With new channels at 100%, the page ends when BetterTube runs out of new videos, and starts again when it finds more.
 - After many requests in a short time YouTube may refuse new ones for a while. The rest keeps working.
 
 ## Development
@@ -107,7 +121,7 @@ Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
 | `titoli.js` | Looks up original titles |
 | `sintetici.js` | Checks which videos YouTube labels as made with AI |
 | `iscrizioni.js`, `iscrizioni-pagina.js` | Sort the channels under Subscriptions in the side menu |
-| `home.css` | Styles for the homepage, the video page and hidden Shorts |
+| `home.css` | Styles for the homepage, the side menu, the subscriptions and video pages, and hidden Shorts |
 | `popup.*` | Settings panel |
 
 The tests need Node.js, Git Bash and Chrome in its default Windows location. They use temporary Chrome profiles, never yours:

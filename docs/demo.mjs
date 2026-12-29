@@ -71,10 +71,35 @@ body{margin:0;overflow:hidden;font:500 13px/17px Roboto,Arial,sans-serif;color:#
 <div class="ytp-chrome-bottom"><i></i><svg viewBox="0 0 24 24"><path d="${finito ? 'M12 5V1L6 6l6 5V7a5.500 5.500 0 1 1-5.500 5.500h-2A7.500 7.500 0 1 0 12 5Z' : 'M6 5h4v14H6zM14 5h4v14h-4z'}"/></svg>${finito ? '27:51' : '27:02'} / 27:51</div></div></html>`;
 };
 
+// Il menu laterale: come in YouTube, le voci si disegnano a partire da `data`, che l'estensione riordina.
+const seguiti = [['Backyard Orbit', 255, '5 hours ago'], ['Bench & Grain', 25, '2 weeks ago'], ['Clay Tablet', 20, '5 months ago'], ['Leaf Corner', 120, '2 days ago'], ['Night Library', 230], ['Quiet Knight', 280, '2 months ago'], ['Slow Kitchen', 30, '2 hours ago'], ['Tick Works', 45, '1 day ago'], ['Window Seat', 215, '20 minutes ago']];
+const idCanale = (nome) => 'UC' + nome.replace(/\W/g, '').padEnd(22, '0');
+const iscrizioni = `<script>var ytInitialData = ${JSON.stringify({ video: seguiti.filter(([, , data]) => data).map(([nome, , data], i) => ({ videoRenderer: { videoId: 'm' + i, title: { runs: [{ text: 'Video' }] }, ownerText: { runs: [{ text: nome, navigationEndpoint: { browseEndpoint: { browseId: idCanale(nome) } } }] }, publishedTimeText: { simpleText: data } } })) })};</script>`;
+const icone = { Home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', Shorts: 'M10 8.500v7l5.500-3.500zM5 4h14v16H5z', Subscriptions: 'M4 9h16v11H4zM6 6h12M8 3h8M10.500 12v5l4-2.500z', You: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 16-5 16 0', More: 'M5 12h.01M12 12h.01M19 12h.01' };
+const icona = (nome) => `<svg viewBox="0 0 24 24"><path d="${icone[nome]}"/></svg>`;
+const freccia = (su) => `<svg class="freccia" viewBox="0 0 24 24"><path d="${su ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
+const voceMenu = (nome, href, coda = '') => `<ytd-guide-entry-renderer><a title="${nome}"${href ? ` href="${href}"` : ''}>${icona(nome)}${nome}${coda}</a></ytd-guide-entry-renderer>`;
+const menu = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Demo menu</title><style>
+body{margin:0;padding:12px;width:240px;box-sizing:border-box;background:#fff;color:#0f0f0f;font:14px/20px Roboto,Arial,sans-serif}
+ytd-guide-entry-renderer,ytd-guide-collapsible-section-entry-renderer,ytd-guide-section-renderer{display:block}
+a{display:flex;align-items:center;gap:20px;height:40px;padding:0 12px;border-radius:10px;color:inherit;text-decoration:none}a[title=Home]{background:#f2f2f2;font-weight:500}
+svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}a[title=More] svg:first-child{stroke-width:3}.freccia{margin-left:auto;width:20px}
+#section-items{margin-left:14px;border-left:1px solid #ddd}#section-items a{gap:14px}#section-items img{width:24px;height:24px;border-radius:50%}
+</style><ytd-guide-section-renderer><div id="items">${voceMenu('Home', '/') + voceMenu('Shorts') + voceMenu('You', '/feed/you', freccia())}${voceMenu('More', '', freccia())}</div></ytd-guide-section-renderer><script>
+const el=document.createElement('ytd-guide-collapsible-section-entry-renderer'),avatar=${JSON.stringify(Object.fromEntries(seguiti.map(([nome, tinta]) => [nome, avatar(nome, tinta)])))};
+const voce=(nome,id)=>({guideEntryRenderer:{formattedTitle:{simpleText:nome},navigationEndpoint:{browseEndpoint:{browseId:id}}}});let dati;
+Object.defineProperty(el,'data',{get:()=>dati,set(d){dati=d;el.innerHTML=${JSON.stringify(voceMenu('Subscriptions', '/feed/subscriptions', freccia(true)))}+'<div id="section-items">'+d.sectionItems.map(v=>v.guideEntryRenderer?.formattedTitle.simpleText).filter(Boolean).map(n=>'<a><img src="'+avatar[n]+'">'+n.replace('&','&amp;')+'</a>').join('')+'<a>'+${JSON.stringify(freccia())}.replace('class="freccia"','')+'Show more</a></div>'}});
+const canali=${JSON.stringify(seguiti.map(([nome]) => [nome, idCanale(nome)]))}.map(c=>voce(...c));
+el.data={headerEntry:voce('Subscriptions','FEsubscriptions'),sectionItems:[...canali.slice(0,5),{guideCollapsibleEntryRenderer:{expandableItems:canali.slice(5)}}]};
+document.querySelector('#items').lastElementChild.before(el);
+</script></html>`;
+
 // Risponde al posto di YouTube: [tipo, contenuto].
 export function risposta(u, corpo, piatte = false) {
   if (u.hostname === 'i.ytimg.com') return ['image/svg+xml', (piatte ? svgPiatto : svg)(...(copertine.get(u.pathname.split('/')[2]) || ['🎬', 0]))];
   if (u.pathname === '/') return ['text/html', home];
+  if (u.pathname === '/demo-menu') return ['text/html', menu];
+  if (u.pathname === '/feed/subscriptions') return ['text/html', iscrizioni];
   if (u.pathname === '/watch') return ['text/html', finale(u.searchParams.has('finito'))];
   if (u.pathname === '/youtubei/v1/search') return ['application/json', JSON.stringify((trovati[JSON.parse(corpo).query] || []).map(ricerca))];
   return [u.pathname.startsWith('/youtubei') ? 'application/json' : 'text/html', u.pathname.startsWith('/youtubei') ? '{}' : ''];

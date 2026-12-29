@@ -56,6 +56,19 @@ try {
   await js(confronto, `document.body.style.cssText='margin:0;overflow:hidden;padding:24px 40px;display:grid;grid-template-columns:640px 640px;gap:10px 40px;font:600 20px Arial;color:#0f0f0f;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML=${JSON.stringify(['Last seconds: before', 'Last seconds: after', 'Video ended: before', 'Video ended: after'].reduce((r, t, i) => { r[Math.floor(i / 2)][0] += `<div>${t}</div>`; r[Math.floor(i / 2)][1] += `<img src="data:image/png;base64,${finali[i]}" style="width:640px;height:360px;border-radius:14px;margin-bottom:12px">`; return r; }, [['', ''], ['', '']]).flat().join(''))}`);
   await sleep(500); await foto(confronto, 'end.png');
 
+  // Menu laterale, prima e dopo.
+  const laterale = await apri(240, 464, 2);
+  await send('Fetch.enable', { patterns: [{ urlPattern: 'https://www.youtube.com/*' }] }, laterale);
+  const menu = [];
+  for (const attiva of [false, true]) {
+    await imposta({ attiva }); await send('Page.navigate', { url: 'https://www.youtube.com/demo-menu' }, laterale); await send('Page.bringToFront', {}, laterale); await sleep(1500);
+    menu.push(await foto(laterale));
+  }
+  console.log(await js(laterale, `[...document.querySelectorAll('a')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(e=>e.textContent).join(', ')`));
+  const fianco = await apri(600, 560, 2);
+  await js(fianco, `document.body.style.cssText='margin:0;overflow:hidden;padding:24px 40px;display:grid;grid-template-columns:240px 240px;gap:10px 40px;font:600 16px Arial;color:#0f0f0f;background:linear-gradient(135deg,#d9f3e8,#8fcdb6)';document.body.innerHTML='<div>Before</div><div>After</div>'+${JSON.stringify(menu.map((d) => `<img src="data:image/png;base64,${d}" style="width:240px;height:464px;border-radius:14px;box-shadow:0 8px 30px #0003">`).join(''))}`);
+  await sleep(500); await foto(fianco, 'menu.png');
+
   // Pannello chiaro e scuro uno sopra l'altro, senza la parte che scorre.
   const lati = [];
   for (const tema of ['light', 'dark']) {
