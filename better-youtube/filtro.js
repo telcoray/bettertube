@@ -12,6 +12,7 @@ const BY = (() => {
   const PREDEFINITE = {
     attiva: true,
     nascondiShorts: true,
+    nascondiAbbonati: true, // righe di video riservati agli abbonati dei canali
     nascondiVisti: true,
     tieniMusicaVista: false,
     sogliaVisto: 50, // % di video guardata
@@ -103,6 +104,9 @@ const BY = (() => {
     const unita = m && UNITA.find(([re]) => re.test(m[2]));
     return unita ? Number(m[1]) * unita[1] : null;
   }
+
+  // La scritta sotto i video a pagamento dei canali: "Riservato agli abbonati", "Members only", "Members first".
+  const soloAbbonati = (testo) => /riservat[oi] agli abbonati|members[ -](only|first)/i.test(testo || '');
 
   // Una riga per argomento: "Nome: parola, frase, parola"
   function leggiArgomenti(testo) {
@@ -223,7 +227,7 @@ const BY = (() => {
     return schede.map((s) => filtro(s));
   };
 
-  return { FINESTRA, PREDEFINITE, completa, normalizza, leggiViste, leggiEta, leggiArgomenti, sembraMusica, sembraAI, musicaAmmessa, paroleChiave, creaFiltro, decidi };
+  return { FINESTRA, PREDEFINITE, completa, normalizza, leggiViste, leggiEta, soloAbbonati, leggiArgomenti, sembraMusica, sembraAI, musicaAmmessa, paroleChiave, creaFiltro, decidi };
 })();
 
 if (typeof module !== 'undefined') module.exports = BY;

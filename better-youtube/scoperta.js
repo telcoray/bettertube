@@ -382,9 +382,12 @@ const SCOPERTA = (() => {
   // YouTube aggiorna la griglia contando i suoi elementi: schede estranee in mezzo gli fanno sbagliare i conti,
   // lascia indietro i segnaposto di caricamento e lo scorrimento si blocca. Perciò le nostre stanno tutte in fondo
   // e solo `order` le fa comparire al loro posto: a parità di `order` viene prima il video di YouTube.
-  function disponi(posti, grigliaFallback) {
-    const griglia = posti[0]?.[1]?.parentElement || grigliaFallback;
-    if (!griglia || !posti.length) {
+  // Le sezioni di YouTube (Shorts, notizie...) occupano una riga intera: YouTube le mette dove finisce una riga, ma tra
+  // video nascosti e aggiunti lì la riga può essere a metà. Aspettano che si riempia, così non restano posti vuoti.
+  function disponi(posti, griglia, attiva) {
+    const figli = griglia ? [...griglia.children].filter((el) => !el.classList.contains('by-scheda')) : [];
+    const sezioni = new Set(attiva ? figli.filter((el) => el.matches('ytd-rich-section-renderer') && el.checkVisibility()) : []);
+    if (!griglia || (!posti.length && !sezioni.size)) {
       for (const g of document.querySelectorAll('[data-by-mix]')) {
         g.removeAttribute('data-by-mix');
         for (const el of g.children) el.style.order = '';
@@ -392,16 +395,46 @@ const SCOPERTA = (() => {
       return;
     }
     griglia.setAttribute('data-by-mix', '');
-    let i = 0;
-    for (const el of griglia.children) {
-      if (el.classList.contains('by-scheda')) continue;
-      const ordine = String(++i);
+
+    // Tre valori di `order` per ogni elemento di YouTube: lui con i video nuovi che lo seguono, le sezioni che
+    // aspettavano la fine della riga, i video nuovi rimasti dopo di loro.
+    const ordini = new Map(figli.map((el, i) => [el, (i + 1) * 3]));
+    const gruppi = new Map(); // `order` -> schede nostre
+    posti.forEach(([nodo, el], i) => {
+      const ordine = el ? ordini.get(el) : (i + 1) * 3;
+      ordini.set(nodo, ordine);
+      gruppi.set(ordine, [...(gruppi.get(ordine) || []), nodo]);
+    });
+    if (sezioni.size) {
+      const perRiga = parseInt(getComputedStyle(griglia).getPropertyValue('--ytd-rich-grid-items-per-row'), 10) || 1;
+      const visibili = new Set(figli.filter((el) => el.matches('ytd-rich-item-renderer') && el.checkVisibility()));
+      const ultimo = Math.max(figli.length, posti.length);
+      let inAttesa = [];
+      let quanti = 0;
+      for (let i = 0; i < ultimo; i++) {
+        const ordine = (i + 1) * 3;
+        if (sezioni.has(figli[i]) && quanti % perRiga) inAttesa.push(figli[i]);
+        let spezzato = false;
+        for (const nodo of [...(visibili.has(figli[i]) ? [figli[i]] : []), ...(gruppi.get(ordine) || [])]) {
+          if (spezzato) ordini.set(nodo, ordine + 2);
+          if (++quanti % perRiga || !inAttesa.length) continue;
+          for (const el of inAttesa) ordini.set(el, ordine + 1);
+          inAttesa = [];
+          spezzato = true;
+        }
+      }
+      // Righe finite prima di riempirsi: in fondo, ma sopra il segnaposto che carica altri video.
+      const segnaposto = figli.find((el) => el.matches('ytd-continuation-item-renderer'));
+      for (const el of inAttesa) ordini.set(el, segnaposto ? ordini.get(segnaposto) - 1 : ultimo * 3 + 1);
+    }
+
+    for (const el of figli) {
+      const ordine = String(ordini.get(el));
       if (el.style.order !== ordine) el.style.order = ordine;
     }
     let seguente = null;
-    let ordineSolo = posti.length;
-    for (const [nodo, el] of posti.toReversed()) {
-      const ordine = el ? el.style.order : String(ordineSolo--);
+    for (const [nodo] of posti.toReversed()) {
+      const ordine = String(ordini.get(nodo));
       if (nodo.style.order !== ordine) nodo.style.order = ordine;
       if (nodo.parentElement !== griglia || nodo.nextElementSibling !== seguente) griglia.insertBefore(nodo, seguente);
       seguente = nodo;
@@ -459,7 +492,7 @@ const SCOPERTA = (() => {
           nodo.remove();
           nodi.delete(id);
         }
-        disponi(posti, ctx.griglia);
+        disponi(posti, posti[0]?.[1]?.parentElement || ctx.griglia, imp.attiva);
         clearTimeout(attesa);
         if (!attiva || inCorso) return;
         if (!cache) carica(false);

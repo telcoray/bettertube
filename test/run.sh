@@ -1,5 +1,5 @@
 # Uso: bash test/run.sh <cartella per log e immagini>. Le parti girano in parallelo, ognuna in un Chrome temporaneo.
-C="/c/Program Files/Google/Chrome/Application/chrome.exe"; pids=(); T=(filtri ai registro pannello nuovi vero griglia blocco rotella cento altrove)
+C="/c/Program Files/Google/Chrome/Application/chrome.exe"; pids=(); T=(filtri ai registro pannello nuovi vero griglia blocco rotella cento altrove righe)
 # La parte "griglia" usa una copia puntata sulla pagina di un canale: la homepage senza accesso è vuota.
 G="$1/ext-griglia"; rm -rf "$G"; cp -r better-youtube "$G"
 sed -i "s/page-subtype=\"home\"/page-subtype=\"channels\"/g; s#=== '/'#=== '/@MrBeast/videos'#g; s#!== '/'#!== '/@MrBeast/videos'#g" "$G/content.js" "$G/home.css"

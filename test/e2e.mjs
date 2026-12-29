@@ -240,6 +240,29 @@ try {
   const auto = () => ev1(s, `clic+' '+document.querySelector('.ytp-autonav-toggle-button').getAttribute('aria-checked')`);
   await sleep(3500); assert.equal(await auto(), '0 true'); await imposta(pop, { spegniAutoplay: true }); await sleep(7000); assert.equal(await auto(), '1 false'); console.log('ok autoplay spento una volta sola');
   }
+  if (parte === 'righe') {
+  const pop = await pannello(); await imposta(pop, { quotaNuovi: 0, nascondiAI: false, maxParola: 0, perRiga: 4 });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 900, deviceScaleFactor: 1, mobile: false }, s);
+  await go('https://www.youtube.com/'); await send('Page.bringToFront', {}, s);
+  const sezione = (id, testo) => `<ytd-rich-section-renderer id="${id}"><h2>${id}</h2><ytd-rich-item-renderer>${testo}</ytd-rich-item-renderer></ytd-rich-section-renderer>`;
+  const video = (a, b) => Array.from({ length: b - a }, (_, i) => card('r' + (a + i), 'riga' + 'abcdefghijklmnopqrstuvwxyz'[a + i] + 'xx', 'Riga ' + (a + i), a + i === 1 || a + i === 2 ? 90 : 0)).join('');
+  // r1 e r2 sono già visti: la prima riga da 4 resterebbe con due posti vuoti.
+  const pagina = video(0, 4) + sezione('abbonati', 'Riservato agli abbonati') + video(4, 8) + sezione('members', 'Members only') + sezione('notizie', 'Ultime notizie') + video(8, 24) + '<ytd-continuation-item-renderer id="altri">...</ytd-continuation-item-renderer>';
+  await ev1(s, `document.head.insertAdjacentHTML('beforeend','<style>#contents{display:flex;flex-wrap:wrap}#contents>ytd-rich-item-renderer{width:calc(25% - 16px);margin:0 8px}#contents>ytd-rich-section-renderer,#contents>ytd-continuation-item-renderer{width:100%}</style>');document.querySelector('#contents').innerHTML=${JSON.stringify(pagina)}`); await sleep(500);
+  // Le righe come si vedono: posizione vera degli elementi, video per riga; S = sezione.
+  const righe = () => ev1(s, `(()=>{const r=new Map();for(const e of document.querySelectorAll('#contents > :is(ytd-rich-item-renderer,ytd-rich-section-renderer,article)')){if(!e.checkVisibility())continue;const y=Math.round(e.getBoundingClientRect().top);r.set(y,(r.get(y)||'')+(e.matches('ytd-rich-section-renderer')?'S':'v'))}return [...r].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')})()`);
+  const piene = (x) => assert.match(x, /^(vvvv )+S( vvvv)+( v{1,3})?$/, x);
+  assert.equal(await ev1(s, `['abbonati','members','notizie'].filter(i=>document.getElementById(i).checkVisibility()).join()`), 'notizie'); console.log('ok righe per abbonati nascoste, le altre sezioni no');
+  piene(await righe()); console.log('ok nessun posto vuoto:', await righe());
+  for (const quotaNuovi of [50, 75, 100]) {
+    await imposta(pop, { quotaNuovi, interessi: 'scacchi' }); await attendi(nuovi); await sleep(1800);
+    const r = await righe(); if (quotaNuovi < 100) piene(r); else assert.doesNotMatch(r, /\bv{1,3} S v/, r); console.log(`ok con ${quotaNuovi}% di canali nuovi:`, r);
+  }
+  await imposta(pop, { quotaNuovi: 0, nascondiAbbonati: false }); await sleep(500);
+  assert.ok(await ev1(s, `document.getElementById('abbonati').checkVisibility()`)); assert.doesNotMatch(await righe(), /\bv{1,3} S/); console.log('ok opzione spenta: righe visibili, sempre piene', await righe());
+  await imposta(pop, { attiva: false }); await sleep(500);
+  assert.equal(await ev1(s, `[...document.querySelectorAll('#contents > *')].filter(e=>e.style.order||e.matches('[data-by-abbonati]')).length`), 0); console.log('ok estensione spenta: ordine di YouTube');
+  }
   if (parte === 'registro') {
   await go('https://www.youtube.com/watch?v=a1&finto=altro'); await sleep(3500);
   await go('https://www.youtube.com/');

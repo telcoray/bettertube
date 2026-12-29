@@ -25,6 +25,7 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 
 **Hide**
 - Shorts
+- Rows of videos reserved for paying channel members
 - Videos you have already watched, from 10% to 90% of the video (default 50%). You can keep music you have already played
 - Videos under 1K views
 - Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
@@ -52,6 +53,7 @@ If YouTube only recommends a handful of channels, the channel, topic and word li
 
 **Layout**
 - 3 to 7 videos per row
+- No half-empty rows: YouTube's sections wait for the row above them to fill up
 - Original titles instead of YouTube's automatic translations
 
 ## Settings
@@ -83,7 +85,7 @@ BetterTube has no server and no analytics. Its only extension permission is `sto
 
 ## Limitations
 
-- View counts and ages are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
+- View counts, ages and members-only rows are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
 - The *Made with AI* label depends on creators declaring it or YouTube detecting it, so some AI videos stay. The label is checked after a video appears, so an AI video can show for a moment before it is hidden.
 - YouTube changes its page often, and any change can break the extension until it is updated.
 - The ⋮ menu is missing on videos added by BetterTube.

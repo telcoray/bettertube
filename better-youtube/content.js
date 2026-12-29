@@ -2,6 +2,7 @@
 (() => {
   const GRIGLIA = 'ytd-browse[page-subtype="home"] ytd-rich-grid-renderer';
   const SCHEDE = `${GRIGLIA} > #contents > ytd-rich-item-renderer`;
+  const SEZIONI = `${GRIGLIA} > #contents > ytd-rich-section-renderer`;
   const PREFISSO = 'v:'; // chiavi del registro: "v:<id video>" -> [percentuale, data]
   const MASSIMO_VISTI = 5000;
 
@@ -59,6 +60,9 @@
       const dati = leggi(el);
       if (dati) coppie.push([el, dati]);
       else el.removeAttribute('data-by-nascosto');
+    }
+    for (const el of document.querySelectorAll(SEZIONI)) {
+      el.toggleAttribute('data-by-abbonati', impostazioni.attiva && impostazioni.nascondiAbbonati && BY.soloAbbonati(el.textContent));
     }
     const filtroYoutube = filtroYoutubeAttivo();
     const scelta = BY.creaFiltro(impostazioni, visti, { limitaArgomenti: !filtroYoutube, sintetico: SINTETICI.noto });
@@ -187,6 +191,12 @@
       attributeFilter: ['href', 'aria-selected', 'page-subtype'],
     });
     document.addEventListener('yt-navigate-finish', programma);
+    // Cambiando i video per riga cambia anche dove finiscono le righe. YouTube li ricalcola dopo il ridimensionamento.
+    let attesaMisura;
+    window.addEventListener('resize', () => {
+      clearTimeout(attesaMisura);
+      attesaMisura = setTimeout(programma, 200);
+    });
     programma();
   });
 })();
