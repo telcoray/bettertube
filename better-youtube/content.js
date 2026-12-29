@@ -3,6 +3,7 @@
   const GRIGLIA = 'ytd-browse[page-subtype="home"] ytd-rich-grid-renderer';
   const SCHEDE = `${GRIGLIA} > #contents > ytd-rich-item-renderer`;
   const SEZIONI = `${GRIGLIA} > #contents > ytd-rich-section-renderer`;
+  const ISCRIZIONI_URL = '/feed/subscriptions';
   const PREFISSO = 'v:'; // chiavi del registro: "v:<id video>" -> [percentuale, data]
   const MASSIMO_VISTI = 5000;
 
@@ -54,6 +55,7 @@
 
   function applica() {
     programmato = false;
+    if (pronto && location.pathname === ISCRIZIONI_URL) return applicaIscrizioni();
     if (!pronto || location.pathname !== '/') return;
     const coppie = [];
     for (const el of document.querySelectorAll(SCHEDE)) {
@@ -105,8 +107,19 @@
     nuovi.fine();
   }
 
+  // Nella pagina Iscrizioni non si filtra nessun video: via solo "Più pertinenti", e righe piene sopra le altre sezioni.
+  function applicaIscrizioni() {
+    const griglia = document.querySelector('ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer > #contents');
+    if (!griglia) return;
+    for (const el of griglia.querySelectorAll(':scope > ytd-rich-section-renderer')) {
+      const titoli = [...el.querySelectorAll('h2, #title, span, yt-formatted-string')].filter((t) => !t.closest('ytd-rich-item-renderer'));
+      el.toggleAttribute('data-by-pertinenti', impostazioni.attiva && impostazioni.nascondiPertinenti && titoli.some((t) => BY.titoloPertinenti(t.textContent)));
+    }
+    SCOPERTA.disponi([], griglia, impostazioni.attiva);
+  }
+
   function programma() {
-    if (programmato || !pronto || location.pathname !== '/') return;
+    if (programmato || !pronto || (location.pathname !== '/' && location.pathname !== ISCRIZIONI_URL)) return;
     programmato = true;
     requestAnimationFrame(applica);
   }
@@ -118,6 +131,8 @@
     document.documentElement.toggleAttribute('data-by-senza-consigliati', impostazioni.attiva && impostazioni.nascondiConsigliati);
     document.documentElement.toggleAttribute('data-by-senza-commenti', impostazioni.attiva && impostazioni.nascondiCommenti);
     document.documentElement.toggleAttribute('data-by-senza-shorts-altrove', impostazioni.attiva && impostazioni.nascondiShortsAltrove);
+    document.documentElement.toggleAttribute('data-by-iscrizioni-prima', impostazioni.attiva && impostazioni.iscrizioniPrima);
+    ISCRIZIONI.imposta(impostazioni.attiva && impostazioni.iscrizioniRecenti);
     document.documentElement.setAttribute('data-by-per-riga', impostazioni.attiva ? impostazioni.perRiga : 0);
   }
 
@@ -169,6 +184,7 @@
     SCOPERTA.leggiMemoria(dati);
     TITOLI.leggiMemoria(dati.titoli);
     SINTETICI.leggiMemoria(dati.sintetici);
+    ISCRIZIONI.leggiMemoria(dati.iscrizioni);
     const vociVisti = Object.entries(dati).filter(([k]) => k.startsWith(PREFISSO));
     if (vociVisti.length > MASSIMO_VISTI) {
       vociVisti.sort((a, b) => (a[1]?.[1] || 0) - (b[1]?.[1] || 0));

@@ -3,6 +3,7 @@ html[data-by-esauriti] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > 
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(a[href^="/shorts/"], ytd-rich-shelf-renderer[is-shorts]),
 html:not([data-by-shorts="mostra"]) ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
 ytd-browse[page-subtype="home"] ytd-rich-section-renderer[data-by-abbonati],
+ytd-browse[page-subtype="subscriptions"] ytd-rich-section-renderer[data-by-pertinenti],
 ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-by-nascosto] {
   display: none !important;
 }
@@ -21,12 +22,23 @@ html[data-by-senza-commenti] ytd-watch-flexy ytd-comments,
 /* Shorts fuori dalla homepage. Nelle pagine dei canali restano: lì ci si va apposta. */
 html[data-by-senza-shorts-altrove] ytd-search :is(grid-shelf-view-model, ytd-reel-shelf-renderer, ytd-video-renderer):has(a[href^="/shorts/"]),
 html[data-by-senza-shorts-altrove] ytd-browse[page-subtype="subscriptions"] :is(ytd-rich-section-renderer, ytd-rich-item-renderer, ytd-reel-shelf-renderer, ytd-video-renderer):has(a[href^="/shorts/"]),
-html[data-by-senza-shorts-altrove] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(> a[title="Shorts"]) {
+html[data-by-senza-shorts-altrove] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(> a:is([title="Shorts"], [href^="/shorts"])) {
   display: none !important;
 }
 
+/* Menu laterale, largo e stretto: Iscrizioni subito sotto Home, Shorts in fondo. Con l'accesso Iscrizioni è una voce che si apre,
+   con dentro i canali. Si cambia solo l'ordine visivo, e solo nel gruppo che contiene Shorts. */
+html[data-by-iscrizioni-prima] :is(ytd-guide-section-renderer, ytd-mini-guide-renderer) > #items:has(> * > a:is([title="Shorts"], [href^="/shorts"])) {
+  display: flex;
+  flex-direction: column;
+  reading-flow: flex-visual;
+  & > :has(> a[href="/"]) { order: -2; }
+  & > :has(a:is([href="/feed/subscriptions"], [href="/feed/channels"])) { order: -1; }
+  & > :has(> a:is([title="Shorts"], [href^="/shorts"])) { order: 1; }
+}
+
 /* YouTube può dare un margine diverso alla prima colonna: nascondendo schede, la griglia si disallineerebbe. */
-ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
   margin-left: calc(var(--ytd-rich-grid-item-margin) / 2) !important;
 }
 
@@ -34,21 +46,21 @@ ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents > ytd-rich-it
 ytd-browse[page-subtype="home"] a[data-by-titolo] > * { display: none !important; }
 ytd-browse[page-subtype="home"] a[data-by-titolo]::after { content: attr(data-by-titolo); }
 
-/* Video per riga: sostituisce il valore di YouTube. In finestre troppo strette torna quello originale. */
+/* Video per riga, in homepage e in Iscrizioni: sostituisce il valore di YouTube. In finestre troppo strette torna quello originale. */
 @media (min-width: 600px) {
-  html[data-by-per-riga="3"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 3 !important; }
+  html[data-by-per-riga="3"] ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 3 !important; }
 }
 @media (min-width: 800px) {
-  html[data-by-per-riga="4"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 4 !important; }
+  html[data-by-per-riga="4"] ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 4 !important; }
 }
 @media (min-width: 1000px) {
-  html[data-by-per-riga="5"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; }
+  html[data-by-per-riga="5"] ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; }
 }
 @media (min-width: 1200px) {
-  html[data-by-per-riga="6"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 6 !important; }
+  html[data-by-per-riga="6"] ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 6 !important; }
 }
 @media (min-width: 1400px) {
-  html[data-by-per-riga="7"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 7 !important; }
+  html[data-by-per-riga="7"] ytd-browse:is([page-subtype="home"], [page-subtype="subscriptions"]) ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 7 !important; }
 }
 
 /* I video appena caricati, non ancora numerati, stanno in fondo. Con Tab si segue l'ordine che si vede. */

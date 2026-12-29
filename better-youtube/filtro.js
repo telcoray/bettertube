@@ -27,7 +27,10 @@ const BY = (() => {
     nascondiConsigliati: false, // accanto al player
     nascondiCommenti: false,
     nascondiShortsAltrove: false, // ricerca, iscrizioni e menu laterale
+    nascondiPertinenti: true, // la fila "Più pertinenti" in cima a Iscrizioni
     spegniAutoplay: false,
+    iscrizioniPrima: true, // nel menu laterale: Iscrizioni sotto Home, Shorts in fondo
+    iscrizioniRecenti: true, // nel menu laterale: i canali seguiti dal video più recente, non in ordine alfabetico
     perRiga: 0, // 0 = decide YouTube
     titoliOriginali: false, // in homepage; in "New channels" lo sono sempre
     quotaNuovi: 50, // % di video da canali nuovi, mischiati agli altri; 0 = nessuno
@@ -107,6 +110,9 @@ const BY = (() => {
 
   // La scritta sotto i video a pagamento dei canali: "Riservato agli abbonati", "Members only", "Members first".
   const soloAbbonati = (testo) => /riservat[oi] agli abbonati|members[ -](only|first)/i.test(testo || '');
+
+  // Il titolo della fila che YouTube mette in cima a Iscrizioni, fuori dall'ordine di data.
+  const titoloPertinenti = (testo) => /^(più pertinenti|most relevant)$/i.test((testo || '').trim());
 
   // Una riga per argomento: "Nome: parola, frase, parola"
   function leggiArgomenti(testo) {
@@ -227,7 +233,7 @@ const BY = (() => {
     return schede.map((s) => filtro(s));
   };
 
-  return { FINESTRA, PREDEFINITE, completa, normalizza, leggiViste, leggiEta, soloAbbonati, leggiArgomenti, sembraMusica, sembraAI, musicaAmmessa, paroleChiave, creaFiltro, decidi };
+  return { FINESTRA, PREDEFINITE, completa, normalizza, leggiViste, leggiEta, soloAbbonati, titoloPertinenti, leggiArgomenti, sembraMusica, sembraAI, musicaAmmessa, paroleChiave, creaFiltro, decidi };
 })();
 
 if (typeof module !== 'undefined') module.exports = BY;

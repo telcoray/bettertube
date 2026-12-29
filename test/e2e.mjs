@@ -22,11 +22,12 @@ const uc = (x) => 'UC' + x.padEnd(22, '0');
 const ric = (id, titolo, canale, { durata = '12:00', data = '2 mesi fa', viste = '40.603 visualizzazioni', ch = uc(id) } = {}) => ({ videoRenderer: { videoId: id, title: { runs: [{ text: titolo }] }, ownerText: { runs: [{ text: canale, navigationEndpoint: { browseEndpoint: { browseId: ch } } }] }, lengthText: { simpleText: durata }, viewCountText: { simpleText: viste }, ownerBadges: [{ metadataBadgeRenderer: { style: 'BADGE_STYLE_TYPE_VERIFIED' } }], shortViewCountText: { simpleText: '40K' }, publishedTimeText: { simpleText: data } } });
 const lock = (id, titolo, canale, pct, musica) => ({ lockupViewModel: { contentId: id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentImage: { thumbnailViewModel: { overlays: [{ thumbnailBottomOverlayViewModel: { badges: [{ thumbnailBadgeViewModel: { text: '22:26', icon: musica ? { sources: [{ clientResource: { imageName: 'MUSIC' } }] } : undefined } }], progressBar: pct ? { thumbnailOverlayProgressBarViewModel: { startPercent: pct } } : undefined } }] } }, metadata: { lockupMetadataViewModel: { title: { content: titolo }, metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: canale } }] }, { metadataParts: [{ text: { content: '158K' }, accessibilityLabel: '158 mila visualizzazioni' }] }] } } } } } });
 const pag = (o) => `<html><script>var ytInitialData = ${JSON.stringify(o)};</script></html>`;
-const chiamate = [], etichette = []; let finti = 0, scorta = Infinity;
+const chiamate = [], etichette = []; let feed = [], finti = 0, scorta = Infinity;
 const veri = ['vero', 'griglia', 'blocco', 'rotella', 'cento'].includes(parte);
 const cronologia = veri ? [['HPW3ZLW9ptQ', 'Nightcrawler', 'Gabriel', 1], ['e1G86lhKL18', 'Avoid', 'Lil Peep', 1], ['LiXIoqGXfh8', 'Timeless', 'The Weeknd', 1], ['RtqDDgEmxf4', 'Sippin', 'TRILLPHONK', 1], ['9OdHivIj2gM', 'Chat', 'Streamer'], ['hUYP14z7zOQ', 'Videogiochi', 'MrBeast'], ['DZ1jyoKirY4', 'Bambina', 'Lollo Reactions'], ['HoCQm6SBQ88', 'Video 57', 'Fish Over Chicks Woodworking']] : [['h1', 'Visto', 'CanaleCronologia'], ['h2', 'Visto', 'Cronaca'], ['m1', 'Brano', 'Cantante A', 1], ['m2', 'Brano', 'Cantante B', 1], ['m3', 'Brano', 'Cantante C', 1]];
 function finta(u, corpo) {
   if (u.pathname === '/feed/channels') return pag({ a: [{ channelRenderer: { channelId: uc('iscritto') } }] });
+  if (u.pathname === '/feed/subscriptions') { chiamate.push(['feed']); return pag({ a: feed }); }
   if (u.pathname === '/feed/history') return pag({ a: cronologia.map(([i, t, c, m]) => lock(i, t, c, 90, m)) });
   if (u.pathname === '/oembed') { const v = new URL(u.searchParams.get('url')).searchParams.get('v'); return ['ok2', 'z1'].includes(v) ? '' : JSON.stringify({ title: v === 'a1' ? 'Ricetta carbonara' : 'Orig ' + v }); }
   if (u.pathname === '/youtubei/v1/player') return JSON.stringify(corpo.videoId === 'ok2' ? { videoDetails: { title: 'Dal player ok2' } } : {});
@@ -232,6 +233,17 @@ try {
   const guida = `<ytd-guide-entry-renderer><a title="Shorts" data-t="menu">S</a></ytd-guide-entry-renderer><ytd-mini-guide-entry-renderer><a title="Shorts" data-t="mini">S</a></ytd-mini-guide-entry-renderer><ytd-guide-entry-renderer><a title="Home" data-t="casa">H</a></ytd-guide-entry-renderer>`;
   await prova('Shorts nella ricerca e nel menu', 'https://www.youtube.com/results?search_query=x', guida + `<ytd-search><grid-shelf-view-model><p data-t="fila">${sh}</p></grid-shelf-view-model><ytd-video-renderer><p data-t="corto">${sh}</p></ytd-video-renderer><ytd-video-renderer><p data-t="video">${vi}</p></ytd-video-renderer></ytd-search>`, 'nascondiShortsAltrove', 'menu mini casa fila corto video', 'casa video');
   await prova('Shorts nelle iscrizioni, non nei canali', 'https://www.youtube.com/feed/subscriptions', `<ytd-browse page-subtype="subscriptions"><ytd-rich-section-renderer><p data-t="fila">${sh}</p></ytd-rich-section-renderer><ytd-rich-item-renderer><p data-t="video">${vi}</p></ytd-rich-item-renderer></ytd-browse><ytd-browse page-subtype="channels"><ytd-rich-item-renderer><p data-t="canale">${sh}</p></ytd-rich-item-renderer></ytd-browse>`, 'nascondiShortsAltrove', 'fila video canale', 'video canale');
+  // Come nel menu vero: con l'accesso Iscrizioni è una sezione che si apre, nel menu stretto le voci non hanno il titolo.
+  const voce = (t, h, x = '') => `<ytd-guide-entry-renderer style="display:block"><a title="${t}"${h ? ` href="${h}"` : ''} data-v="${t}">${t}</a>${x}</ytd-guide-entry-renderer>`;
+  const gruppo = (t, h, dentro) => `<ytd-guide-collapsible-section-entry-renderer style="display:block"><div id="header">${voce(t, h)}</div><div id="section-items">${dentro}</div></ytd-guide-collapsible-section-entry-renderer>`;
+  const stretta = (t, h) => `<ytd-mini-guide-entry-renderer style="display:block"><a href="${h}" data-v="${t}">${t}</a></ytd-mini-guide-entry-renderer>`;
+  await go('https://www.youtube.com/results?search_query=x');
+  await inPagina(`<div id="largo"><ytd-guide-section-renderer style="display:block"><div id="items">${voce('Home', '/') + voce('Shorts') + gruppo('Tu', '/feed/you', '') + gruppo('Iscrizioni', '/feed/subscriptions', '') + gruppo('Altro', '', '')}</div></ytd-guide-section-renderer></div><div id="stretto"><ytd-mini-guide-renderer style="display:block"><div id="items">${stretta('Home', '/') + stretta('Shorts', '/shorts/') + stretta('Iscrizioni', '/feed/subscriptions') + stretta('Altro', '#')}</div></ytd-mini-guide-renderer></div>`);
+  const menu = (x) => ev1(s, `[...document.querySelectorAll('#${x} [data-v]')].filter(e=>e.offsetHeight).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(e=>e.dataset.v).join(' ')`);
+  assert.equal(await menu('largo'), 'Home Iscrizioni Tu Altro Shorts'); assert.equal(await menu('stretto'), 'Home Iscrizioni Altro Shorts');
+  await imposta(pop, { nascondiShortsAltrove: true }); await sleep(300); assert.equal(await menu('largo'), 'Home Iscrizioni Tu Altro'); assert.equal(await menu('stretto'), 'Home Iscrizioni Altro');
+  await imposta(pop, { nascondiShortsAltrove: false, iscrizioniPrima: false }); await sleep(300); assert.equal(await menu('largo'), 'Home Shorts Tu Iscrizioni Altro'); assert.equal(await menu('stretto'), 'Home Shorts Iscrizioni Altro');
+  await imposta(pop, { iscrizioniPrima: true }); console.log('ok menu laterale: Iscrizioni sotto Home, Shorts in fondo');
   const lato = `<ytd-watch-flexy><div id="secondary"><ytd-playlist-panel-renderer><p data-t="playlist">p</p></ytd-playlist-panel-renderer><div id="related"><p data-t="consigliati">c</p></div></div><ytd-comments><p data-t="commenti">c</p></ytd-comments></ytd-watch-flexy>`;
   await prova('consigliati accanto al video', 'https://www.youtube.com/watch?v=a1', lato, 'nascondiConsigliati', 'playlist consigliati commenti', 'playlist commenti');
   await prova('commenti', 'https://www.youtube.com/watch?v=a1', lato, 'nascondiCommenti', 'playlist consigliati commenti', 'playlist consigliati');
@@ -239,6 +251,50 @@ try {
   await ev1(s, `(()=>{document.querySelector('#movie_player').insertAdjacentHTML('beforeend','<div class="ytp-autonav-toggle-button" aria-checked="true"></div>');window.clic=0;const b=document.querySelector('.ytp-autonav-toggle-button');b.onclick=()=>{clic++;b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}})()`);
   const auto = () => ev1(s, `clic+' '+document.querySelector('.ytp-autonav-toggle-button').getAttribute('aria-checked')`);
   await sleep(3500); assert.equal(await auto(), '0 true'); await imposta(pop, { spegniAutoplay: true }); await sleep(7000); assert.equal(await auto(), '1 false'); console.log('ok autoplay spento una volta sola');
+  }
+  if (parte === 'menu') {
+  const pop = await pannello(); await imposta(pop, { quotaNuovi: 0, nascondiAI: false });
+  const nel = (id, canale, data, viste) => ric('v' + id + data.replace(/\W/g, ''), 'Video', canale, { ch: uc(id), data, viste });
+  feed = [nel('delta', 'Delta', '1 giorno fa'), nel('golf', 'Golf', '2 giorni fa'), nel('beta', 'Beta', '3 ore fa'), nel('beta', 'Beta', '1 mese fa'), nel('zeta', 'Zeta', '20 minuti fa'), nel('alfa', 'Alfa', '')];
+  // Elementi finti con i dati nella forma di quelli veri: YouTube disegna le voci a partire da `data`.
+  const crea = `(()=>{const voce=(n,id,url)=>({guideEntryRenderer:{formattedTitle:{simpleText:n},navigationEndpoint:{browseEndpoint:{browseId:id}}}});const c=(n)=>voce(n,'UC'+n.toLowerCase().padEnd(22,'0'));
+    const el=document.createElement('ytd-guide-collapsible-section-entry-renderer');el.data={headerEntry:voce('Iscrizioni','FEsubscriptions'),sectionItems:[...['Alfa','Beta','Charlie'].map(c),{guideCollapsibleEntryRenderer:{expandableItems:[...['Delta','Echo','Golf','Zeta'].map(c),voce('Tutte','FEchannels')]}}]};
+    const altro=document.createElement('ytd-guide-collapsible-section-entry-renderer');altro.data={headerEntry:voce('Altro','X'),sectionItems:['Zeta','Alfa'].map(c)};document.body.append(el,altro);window.menu=el;window.altro=altro})()`;
+  const canali = (x = 'menu') => ev1(s, `${x}.data.sectionItems.flatMap(v=>v.guideCollapsibleEntryRenderer?['|',...v.guideCollapsibleEntryRenderer.expandableItems]:[v]).map(v=>v.guideEntryRenderer?.formattedTitle.simpleText||v).join(' ')`);
+  const attesi = async (nome, atteso) => { for (let i = 0; i < 30 && await canali() !== atteso; i++) await sleep(100); assert.equal(await canali(), atteso, nome); console.log('ok', nome); };
+  await go('https://www.youtube.com/'); await sleep(500); assert.equal(chiamate.filter((c) => c[0] === 'feed').length, 0);
+  await ev1(s, crea);
+  await attesi('canali dal video più recente, senza data in ordine alfabetico', 'Zeta Beta Delta | Golf Alfa Charlie Echo Tutte');
+  assert.equal(await canali('altro'), 'Zeta Alfa'); console.log('ok le altre sezioni non cambiano');
+  await go('https://www.youtube.com/'); await ev1(s, crea); await attesi('dopo il ricaricamento', 'Zeta Beta Delta | Golf Alfa Charlie Echo Tutte');
+  await sleep(500); assert.equal(chiamate.filter((c) => c[0] === 'feed').length, 1); console.log('ok pagina Iscrizioni letta una volta sola');
+  await imposta(pop, { iscrizioniRecenti: false }); await attesi('opzione spenta: ordine di YouTube', 'Alfa Beta Charlie | Delta Echo Golf Zeta Tutte');
+  await imposta(pop, { iscrizioniRecenti: true }); await attesi('riaccesa', 'Zeta Beta Delta | Golf Alfa Charlie Echo Tutte');
+  // Un video nuovo, e uno già visto la cui età ora è arrotondata in modo diverso.
+  await ev1(pop, `chrome.storage.local.get('iscrizioni').then(d=>chrome.storage.local.set({iscrizioni:{...d.iscrizioni,quando:0}}))`);
+  feed = [nel('echo', 'Echo', '5 minuti fa'), nel('delta', 'Delta', '1 giorno fa')];
+  await go('https://www.youtube.com/'); await ev1(s, crea); await attesi('nuovo video: il canale sale, gli altri tengono la data', 'Echo Zeta Beta | Delta Golf Alfa Charlie Tutte');
+  // Le schede del nuovo aspetto, con le righe divise in modi diversi e titoli che sembrano date.
+  const riga = (id, canale, righe) => ({ lockupViewModel: { contentId: 'w' + id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', metadata: { lockupMetadataViewModel: { title: { content: 'Com’era 1 minuto fa' }, image: { x: { browseId: uc(id) } }, metadata: { contentMetadataViewModel: { metadataRows: righe.map((r) => ({ metadataParts: r.map((t) => ({ text: { content: t } })) })) } } } } } });
+  feed = [riga('charlie', 'Charlie', [['Charlie', '95K', '4 h fa']]), riga('alfa', 'Alfa', [['Alfa'], ['12K'], ['2 h fa']]), riga('golf', 'Golf', [['Golf'], ['1.204 spettatori']]), riga('beta', 'Beta', [['Beta'], ['Programmato per il 30/12/26']])];
+  await ev1(pop, `chrome.storage.local.set({iscrizioni:{quando:Date.now(),ultimi:{}}})`);
+  await go('https://www.youtube.com/'); await ev1(s, crea); await attesi('nuovo aspetto delle schede, e lettura senza date ripetuta', 'Golf Alfa Charlie | Beta Delta Echo Zeta Tutte');
+  }
+  if (parte === 'iscrizioni') {
+  const pop = await pannello(); await imposta(pop, { perRiga: 4 });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 900, deviceScaleFactor: 1, mobile: false }, s);
+  await go('https://www.youtube.com/feed/subscriptions'); await send('Page.bringToFront', {}, s);
+  const fila = (id, titolo, dentro) => `<ytd-rich-section-renderer id="${id}"><ytd-rich-shelf-renderer><h2><span id="title">${titolo}</span></h2>${dentro}</ytd-rich-shelf-renderer></ytd-rich-section-renderer>`;
+  const video = (a, b) => Array.from({ length: b - a }, (_, i) => card('i' + (a + i), 'Iscrizione ' + (a + i), 'Stesso canale', 90, '12 visualizzazioni')).join('');
+  // YouTube conta 3 video per riga: dopo 6 mette gli Shorts, che con 4 per riga lascerebbero due posti vuoti.
+  const html = `<style>#contents{display:flex;flex-wrap:wrap}#contents>ytd-rich-item-renderer{box-sizing:border-box;width:calc(100% / var(--ytd-rich-grid-items-per-row) - 16px);margin:0 8px}#contents>ytd-rich-section-renderer{width:100%}</style><ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer style="display:block;--ytd-rich-grid-items-per-row:3;--ytd-rich-grid-item-margin:16px"><div id="contents">${fila('pertinenti', 'Più pertinenti', card('p1', 'Uno', 'A')) + video(0, 6) + fila('corti', 'Shorts', '<ytd-rich-item-renderer><a href="/shorts/abc">Più pertinenti</a></ytd-rich-item-renderer>') + video(6, 14)}</div></ytd-rich-grid-renderer></ytd-browse>`;
+  await ev1(s, `document.body.innerHTML=${JSON.stringify(html)}`); await sleep(500);
+  const righe = () => ev1(s, `(()=>{const r=new Map();for(const e of document.querySelectorAll('#contents > *')){if(!e.checkVisibility())continue;const y=Math.round(e.getBoundingClientRect().top);r.set(y,(r.get(y)||'')+(e.id==='pertinenti'?'P':e.id==='corti'?'S':'v'))}return [...r].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')})()`);
+  const attese = async (nome, atteso) => { for (let i = 0; i < 20 && await righe() !== atteso; i++) await sleep(100); assert.equal(await righe(), atteso, nome); console.log('ok', nome + ':', atteso); };
+  await attese('4 per riga, via "Più pertinenti", Shorts sotto una riga piena, nessun video filtrato', 'vvvv vvvv S vvvv vv');
+  await imposta(pop, { nascondiPertinenti: false }); await attese('opzione spenta', 'P vvvv vvvv S vvvv vv');
+  await imposta(pop, { nascondiPertinenti: true, perRiga: 0 }); await attese('video per riga automatici', 'vvv vvv S vvv vvv vv');
+  await imposta(pop, { attiva: false }); await attese('estensione spenta: pagina di YouTube', 'P vvv vvv S vvv vvv vv');
   }
   if (parte === 'righe') {
   const pop = await pannello(); await imposta(pop, { quotaNuovi: 0, nascondiAI: false, maxParola: 0, perRiga: 4 });

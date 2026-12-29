@@ -10,7 +10,13 @@
     {
       "matches": ["https://www.youtube.com/*"],
       "css": ["home.css"],
-      "js": ["filtro.js", "scoperta.js", "titoli.js", "sintetici.js", "content.js"],
+      "js": ["filtro.js", "scoperta.js", "titoli.js", "sintetici.js", "iscrizioni.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["iscrizioni-pagina.js"],
+      "world": "MAIN",
       "run_at": "document_start"
     }
   ]

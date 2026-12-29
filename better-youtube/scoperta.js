@@ -388,7 +388,8 @@ const SCOPERTA = (() => {
     const figli = griglia ? [...griglia.children].filter((el) => !el.classList.contains('by-scheda')) : [];
     const sezioni = new Set(attiva ? figli.filter((el) => el.matches('ytd-rich-section-renderer') && el.checkVisibility()) : []);
     if (!griglia || (!posti.length && !sezioni.size)) {
-      for (const g of document.querySelectorAll('[data-by-mix]')) {
+      // Solo questa griglia: homepage e Iscrizioni restano entrambe nella pagina.
+      for (const g of griglia ? [griglia].filter((x) => x.hasAttribute('data-by-mix')) : document.querySelectorAll('[data-by-mix]')) {
         g.removeAttribute('data-by-mix');
         for (const el of g.children) el.style.order = '';
       }
@@ -510,7 +511,7 @@ const SCOPERTA = (() => {
     if ('canaliHome' in dati) canaliHome = dati.canaliHome || {};
   }
 
-  return { prepara, leggiMemoria, api, estraiVideo, datiIniziali, leggiInteressi, scegli, secondi };
+  return { prepara, disponi, leggiMemoria, api, pagina, estraiVideo, datiIniziali, leggiInteressi, scegli, secondi };
 })();
 
 if (typeof module !== 'undefined') module.exports = SCOPERTA;

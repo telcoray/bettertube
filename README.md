@@ -31,7 +31,8 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 - Videos made with AI: the ones YouTube labels as *Made with AI*, or whose title says so
 - Videos older than 3 months, 1 month or 2 weeks (off by default)
 
-**Hide outside the homepage**, all off by default
+**Hide outside the homepage**, off by default except the first one
+- *Most relevant* row at the top of the subscriptions page
 - Shorts in search, subscriptions and the side menu. Channel pages keep them
 - Suggestions next to the video. Playlists and live chat stay
 - Suggestions inside the player when a video ends: the creator's cards in the last seconds and YouTube's grid afterwards
@@ -52,7 +53,9 @@ If YouTube only recommends a handful of channels, the channel, topic and word li
 - They look like any other video. Hover one and click ✕ to stop seeing that channel
 
 **Layout**
-- 3 to 7 videos per row
+- 3 to 7 videos per row, on the homepage and in subscriptions
+- Subscriptions right below Home in the side menu, and Shorts at the bottom
+- Channels under Subscriptions sorted by latest video instead of A to Z. Channels with no recent video stay in alphabetical order after the others
 - No half-empty rows: YouTube's sections wait for the row above them to fill up
 - Original titles instead of YouTube's automatic translations
 
@@ -79,13 +82,13 @@ To update, replace the files in the same folder with those from the new release,
 
 BetterTube has no server and no analytics. Its only extension permission is `storage`, and it only runs on `www.youtube.com`.
 
-- **What it reads:** the homepage, the progress of the video you are watching and, to know which channels are new to you, your YouTube subscriptions and history pages. Those two pages are requested with your YouTube session, as if you opened them yourself.
+- **What it reads:** the homepage, the progress of the video you are watching and, to know which channels are new to you, your YouTube subscriptions and history pages. To sort channels in the side menu, it also reads your subscriptions feed. Those pages are requested with your YouTube session, as if you opened them yourself.
 - **What it sends:** searches for your interests, and the IDs of videos to get related videos, original titles and the *Made with AI* label (one small request per video shown, only once). These requests go only to YouTube, without your account's cookies, so they don't end up in your history. YouTube still sees your IP address.
-- **What it stores:** settings, watch log, found videos and channels, original titles and which videos are made with AI, in this browser only. You can clear the watch log from the panel.
+- **What it stores:** settings, watch log, date of the latest video of the channels you follow, found videos and channels, original titles and which videos are made with AI, in this browser only. You can clear the watch log from the panel.
 
 ## Limitations
 
-- View counts, ages and members-only rows are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
+- View counts, ages, members-only rows and the *Most relevant* row are recognized when YouTube is in English or Italian. In other languages the related filters may do nothing.
 - The *Made with AI* label depends on creators declaring it or YouTube detecting it, so some AI videos stay. The label is checked after a video appears, so an AI video can show for a moment before it is hidden.
 - YouTube changes its page often, and any change can break the extension until it is updated.
 - The ⋮ menu is missing on videos added by BetterTube.
@@ -103,6 +106,7 @@ Plain JavaScript and CSS, no build step. Code comments and names are in Italian.
 | `scoperta.js` | Finds videos from new channels and mixes them in |
 | `titoli.js` | Looks up original titles |
 | `sintetici.js` | Checks which videos YouTube labels as made with AI |
+| `iscrizioni.js`, `iscrizioni-pagina.js` | Sort the channels under Subscriptions in the side menu |
 | `home.css` | Styles for the homepage, the video page and hidden Shorts |
 | `popup.*` | Settings panel |
 
