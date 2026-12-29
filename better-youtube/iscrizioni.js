@@ -36,10 +36,7 @@ const ISCRIZIONI = (() => {
       return trovati;
     }
     const [v] = SCOPERTA.estraiVideo(o.gridVideoRenderer ? { videoRenderer: scheda } : o);
-    if (v) {
-      const testi = scritte(scheda.metadata || scheda, v.titolo);
-      trovati.push({ ...v, testi, minuti: minuti(testi) });
-    }
+    if (v) trovati.push({ ...v, minuti: minuti(scritte(scheda.metadata || scheda, v.titolo)) });
     return trovati;
   }
 
@@ -74,9 +71,6 @@ const ISCRIZIONI = (() => {
         ultimi = aggiorna(ultimi, video, Date.now());
         chrome.storage.local.set({ iscrizioni: { quando, ultimi } }).catch(() => {});
         invia();
-      } else {
-        // Nessuna data riconosciuta: resta qualche scheda d'esempio, solo in questo browser, per capire com'è cambiata la pagina.
-        chrome.storage.local.set({ iscrizioni: { quando, ultimi, campione: video.slice(0, 3) } }).catch(() => {});
       }
     } finally {
       inCorso = false;
