@@ -23,21 +23,31 @@ h1 { margin: 0; font-size: 16px; font-weight: 650; }
 main { display: grid; }
 main > * { grid-area: 1 / 1; min-width: 0; }
 main > [hidden] { display: grid; visibility: hidden; }
-main > section { display: flex; flex-direction: column; align-items: flex-start; border: 0; }
-main > section > :is(textarea, ul) { flex: 1; width: 100%; contain: size; resize: none; }
 nav { display: flex; gap: 2px; margin-left: auto; }
 nav button { padding: 4px 9px; background: none; color: var(--tenue); font-size: 13px; }
 nav button[aria-selected="true"] { background: var(--campo); color: var(--testo); font-weight: 600; }
 
-#filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.colonne { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+/* L'elenco dei video nascosti è lungo quanto serve: scorre lui, non il pannello. */
+#attivita { grid-template-columns: 3fr 2fr; }
+.elenco { display: flex; flex-direction: column; border: 0; }
+.elenco ul { flex: 1; contain: size; }
 section { padding: 10px 0 6px; border-bottom: 1px solid var(--linea); }
-#filtri > div > :last-child { border: 0; }
+.colonne > div > :last-child { border: 0; }
 h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 650; color: var(--verde); }
 h2 small { font-size: 12px; font-weight: 400; color: var(--tenue); }
-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+section > label, .voce { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
 .dipende { padding-left: 14px; color: var(--tenue); }
 section:has([data-imp="nascondiVisti"]:not(:checked)) .dipende { display: none; }
-#filtri.spento section { opacity: .45; }
+.spento :is(#home, #altrove) section { opacity: .45; }
+.link { padding: 2px 4px; background: none; color: var(--verde); font-size: 12px; line-height: 16px; }
+[hidden] { display: none; }
+
+/* L'elenco dei temi si apre sopra il pannello. */
+dialog { width: 500px; padding: 14px 16px 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--fondo); color: var(--testo); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog textarea { height: 260px; resize: none; }
+dialog form { display: flex; justify-content: flex-end; margin-top: 10px; }
 
 /* Interruttori */
 .leva { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border: 2px solid var(--bordo-leva); border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
@@ -46,14 +56,13 @@ section:has([data-imp="nascondiVisti"]:not(:checked)) .dipende { display: none; 
 .leva:checked::before { transform: translateX(16px); background: var(--su-verde); }
 
 /* Menu a tendina: tutti larghi uguale. base-select permette di dare uno stile anche alla lista aperta. */
-select { flex: none; width: 132px; height: 26px; padding: 0 6px 0 10px; border: 0; border-radius: 8px; background-color: var(--campo); color: var(--testo); font: inherit; cursor: pointer; }
+select { flex: none; width: 104px; height: 26px; padding: 0 6px 0 10px; border: 0; border-radius: 8px; background-color: var(--campo); color: var(--testo); font: inherit; cursor: pointer; }
 select:hover { background-color: var(--campo-sopra); }
 @supports (appearance: base-select) {
   select, ::picker(select) { appearance: base-select; }
   select { display: flex; align-items: center; justify-content: space-between; }
   select::picker-icon { content: ""; width: 6px; height: 6px; margin: -3px 2px 0 0; border: solid var(--tenue); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   ::picker(select) { margin: 4px 0; padding: 4px; border: 1px solid var(--linea); border-radius: 10px; background: var(--fondo); color: var(--testo); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
-  #filtri > :first-child select { width: 94px; }
   option { display: flex; justify-content: space-between; min-height: 30px; padding: 0 8px; border-radius: 6px; align-items: center; cursor: pointer; }
   option:hover, option:focus-visible { background: var(--campo); outline: none; }
   option:checked { color: var(--verde); font-weight: 600; }
@@ -63,8 +72,7 @@ select:hover { background-color: var(--campo-sopra); }
 p { margin: 0 0 8px; font-size: 12px; line-height: 17px; color: var(--tenue); }
 textarea { display: block; width: 100%; height: 130px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: var(--campo); color: var(--testo); font: 13px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; resize: vertical; scrollbar-width: thin; }
 textarea::placeholder { color: var(--tenue); }
-.corto { height: 78px; }
-#ignorati { margin: 10px 0 0; }
+#interessi { height: 108px; }
 button { padding: 5px 12px; border: 0; border-radius: 8px; background: var(--campo); color: var(--testo); font: inherit; cursor: pointer; }
 button:hover { background: var(--campo-sopra); }
 ul { list-style: none; margin: 0; padding: 0; overflow: auto; scrollbar-width: thin; }

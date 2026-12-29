@@ -364,7 +364,8 @@ try {
   await set('attiva', 'c.checked=true');
   const msg = await ev1(pop, `chrome.tabs.query({}).then(async t=>{for(const x of t){const r=await chrome.tabs.sendMessage(x.id,'stato').catch(()=>null);if(r?.home)return r}})`);
   assert.deepEqual(msg.nascosti.map((x) => x.dettaglio.replace(/ \(\d+%\)/, '')), ['already watched', 'topic: Focus & relax', 'already watched']); console.log('ok motivi nel pannello');
-  await ev1(pop, `0`);
+  // Ogni impostazione ha il suo comando, una volta sola (interessi e temi hanno una casella di testo).
+  assert.deepEqual(await ev1(pop, `[...document.querySelectorAll('[data-imp]')].map(e=>e.dataset.imp).concat('interessi','argomenti').sort()`), await ev1(pop, `Object.keys(BY.PREDEFINITE).sort()`)); console.log('ok ogni impostazione è nel pannello');
   await ev1(pop, `chrome.storage.local.remove('impostazioni')`); await send('Page.bringToFront', {}, pop);
   for (const tema of ['light', 'dark']) {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: tema }] }, pop); await send('Page.reload', {}, pop); await sleep(500);
@@ -373,11 +374,13 @@ try {
     assert.ok(await ev1(pop, `document.documentElement.scrollHeight<=600`), 'per vedere tutte le opzioni bisogna scorrere');
     const foto = async (n) => writeFileSync(out.replace('.png', `-${tema}${n}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' }, pop)).data, 'base64'));
     await foto('');
-    for (const x of ['argomenti', 'nascosti', 'registro', 'filtri']) {
+    for (const x of ['altrove', 'attivita', 'home']) {
       await ev1(pop, `document.getElementById('s-${x}').click()`);
-      assert.equal(await ev1(pop, `[...document.querySelectorAll('[role=tabpanel]')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.id.replace('v-','')).join()`), x);
-      assert.ok(await ev1(pop, `document.documentElement.scrollHeight<=600`), 'la scheda ' + x + ' allunga il pannello'); if (x !== 'filtri') await foto('-' + x);
+      assert.equal(await ev1(pop, `[...document.querySelectorAll('[role=tabpanel]')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.id).join()`), x);
+      assert.ok(await ev1(pop, `document.documentElement.scrollHeight<=600`), 'la scheda ' + x + ' allunga il pannello'); if (x !== 'home') await foto('-' + x);
     }
+    await ev1(pop, `document.getElementById('apri-argomenti').click()`); await sleep(200); assert.ok(await ev1(pop, `document.getElementById('argomenti').checkVisibility()&&document.documentElement.scrollHeight<=600`)); await foto('-temi');
+    await ev1(pop, `document.querySelector('dialog button').click()`); await sleep(200); assert.ok(!await ev1(pop, `document.getElementById('argomenti').checkVisibility()`));
     const [x, y] = await ev1(pop, `(()=>{const r=document.querySelector('[data-imp=${tema === 'light' ? 'maxEta' : 'maxMusica'}]').getBoundingClientRect();return [r.x+20,r.y+10]})()`);
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, pop);
     await sleep(300); await foto('-aperto');

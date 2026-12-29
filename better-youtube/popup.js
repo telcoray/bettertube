@@ -6,7 +6,7 @@ const chiaviRegistro = async () => Object.keys(await chrome.storage.local.get(nu
 
 function salva(modifica) {
   Object.assign(impostazioni, modifica);
-  $('filtri').classList.toggle('spento', !impostazioni.attiva);
+  document.body.classList.toggle('spento', !impostazioni.attiva);
   return chrome.storage.local.set({ impostazioni });
 }
 
@@ -38,7 +38,7 @@ async function mostraConteggio() {
   $('finestra').textContent = BY.FINESTRA;
   $('nome').textContent = chrome.runtime.getManifest().name;
   impostazioni = BY.completa((await chrome.storage.local.get('impostazioni')).impostazioni);
-  $('filtri').classList.toggle('spento', !impostazioni.attiva);
+  document.body.classList.toggle('spento', !impostazioni.attiva);
 
   for (const c of controlli) {
     const nome = c.dataset.imp;
@@ -58,12 +58,17 @@ async function mostraConteggio() {
   $('interessi').addEventListener('input', () => salva({ interessi: $('interessi').value }));
 
   const { ignorati = [] } = await chrome.storage.local.get('ignorati');
-  $('ignorati').hidden = !ignorati.length;
-  $('ignorati').querySelector('span').textContent = `Channels you dismissed: ${ignorati.length}.`;
-  $('ignorati').querySelector('button').addEventListener('click', async () => {
+  const mostraIgnorati = (quanti) => {
+    $('ignorati').textContent = quanti ? `Channels you dismissed with ✕: ${quanti}.` : 'None. Click ✕ on a new channel to stop seeing it.';
+    $('riammetti').hidden = !quanti;
+  };
+  mostraIgnorati(ignorati.length);
+  $('riammetti').addEventListener('click', async () => {
     await chrome.storage.local.remove('ignorati');
-    $('ignorati').hidden = true;
+    mostraIgnorati(0);
   });
+
+  $('apri-argomenti').addEventListener('click', () => $('finestra-argomenti').showModal());
 
   const schede = [...document.querySelectorAll('[role="tab"]')];
   const mostra = (scelta) => {

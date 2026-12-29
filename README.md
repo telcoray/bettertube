@@ -41,7 +41,7 @@ With **Suggestions at video end** turned on, the player stays clean when a video
 
 **Limit repeats**, counted over 42 videos in a row
 - Same channel: 1 by default
-- Same topic: 2 by default. Topics are lists of words you can edit
+- Same topic: 2 by default. Topics are lists of words: click **Edit** next to the setting to change them
 - Same word in the title: 3 by default
 - Music: at most 20% of videos by default, at every point of the page and not just on average
 
@@ -61,7 +61,7 @@ If YouTube only recommends a handful of channels, the channel, topic and word li
 
 ## Settings
 
-Click the extension icon to change anything. The panel follows your light or dark theme, and **Hidden videos** lists what was hidden and why.
+Click the extension icon to change anything. The panel follows your light or dark theme, and **Activity** lists what was hidden and why. Settings are grouped by where they act: the homepage or the rest of YouTube.
 
 <p align="center"><img src="docs/popup.png" width="560" alt="BetterTube settings panel in light and dark theme"></p>
 
